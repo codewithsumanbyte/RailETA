@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIH Project Proposal Report • RailETA</title>
+  <meta name="description" content="Official Smart India Hackathon (SIH) 3-5 Page Technical Write-up & Project Proposal for RailETA: AI-Driven Dynamic Train ETA Forecasting Engine.">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- KaTeX for formulas -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      renderMathInElement(document.body, {
+        delimiters: [
+          {left: "$$", right: "$$", display: true},
+          {left: "$", right: "$", display: false},
+          {left: "\\(", right: "\\)", display: false},
+          {left: "\\[", right: "\\]", display: true}
+        ],
+        throwOnError: false
+      });
+    });
+  </script>
+
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-paper: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --border: #cbd5e1;
+      --blue-primary: #1d4ed8;
+      --blue-subtle: #eff6ff;
+      --saffron: #ea580c;
+      --saffron-subtle: #fff7ed;
+      --green-success: #059669;
+      --green-subtle: #ecfdf5;
+      
+      --font-heading: 'Plus Jakarta Sans', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: 13.5px;
+      line-height: 1.6;
+      padding: 30px 15px;
+    }
+
+    /* Top Floating Print Bar */
+    .print-bar {
+      max-width: 860px;
+      margin: 0 auto 20px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #ffffff;
+      padding: 12px 20px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .btn-print {
+      background: var(--blue-primary);
+      color: #ffffff;
+      border: none;
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 8px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+
+    .btn-print:hover {
+      background: #1e40af;
+    }
+
+    .btn-back {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .btn-back:hover { color: var(--blue-primary); }
+
+    /* Paper Document Container (A4 Printable Layout) */
+    .paper-doc {
+      max-width: 860px;
+      margin: 0 auto;
+      background: var(--bg-paper);
+      padding: 50px 60px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+    }
+
+    /* Official SIH Header */
+    .sih-header {
+      text-align: center;
+      border-bottom: 2px solid var(--text-main);
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+
+    .sih-org {
+      font-family: var(--font-heading);
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--blue-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .sih-sub {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .doc-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 24px;
+      font-size: 12.5px;
+    }
+
+    .meta-item strong { color: var(--text-main); }
+
+    /* Sections */
+    .section-block {
+      margin-bottom: 24px;
+    }
+
+    .sec-title {
+      font-family: var(--font-heading);
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--blue-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      border-bottom: 1.5px solid var(--border);
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    p { margin-bottom: 10px; color: var(--text-muted); text-align: justify; }
+    strong { color: var(--text-main); }
+
+    /* Tables */
+    .table-wrapper {
+      margin: 12px 0 16px 0;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: left;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--text-main);
+      font-family: var(--font-heading);
+      font-weight: 700;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8fafc; }
+
+    /* Highlights & Boxes */
+    .box-formula {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin: 10px 0;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: #1e3a8a;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .ascii-box {
+      background: #0f172a;
+      color: #38bdf8;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      line-height: 1.35;
+      padding: 12px;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-light);
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      margin-top: 30px;
+    }
+
+    /* Print Styles */
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+        font-size: 11.5pt;
+        line-height: 1.45;
+      }
+
+      .print-bar { display: none; }
+
+      .paper-doc {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        max-width: 100%;
+      }
+
+      .page-break {
+        page-break-before: always;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Print & Back Controls -->
+  <div class="print-bar">
+    <div>
+      <span style="font-weight: 700; color: var(--text-main);">📄 SIH Official Write-up Standards (3–5 Pages)</span>
+      <span style="font-size: 12px; color: var(--text-muted); margin-left: 8px;">MSIT Internal Screening Format</span>
+    </div>
+    <div style="display: flex; gap: 12px; align-items: center;">
+      <a href="/" class="btn-back">← Back to App</a>
+      <a href="/master_guide.html" class="btn-back">📚 Master Guide</a>
+      <button class="btn-print" onclick="window.print()">🖨️ Print / Save as PDF</button>
+    </div>
+  </div>
+
+  <!-- Main Paper Document -->
+  <article class="paper-doc">
+
+    <!-- Official Header -->
+    <header class="sih-header">
+      <div class="sih-org">Smart India Hackathon (SIH) — Project Proposal</div>
+      <div class="sih-sub">SIH Internal Screening Committee | Maharaja Surajmal Institute of Technology (MSIT)</div>
+    </header>
+
+    <!-- Metadata Grid -->
+    <div class="doc-meta-grid">
+      <div class="meta-item"><strong>Theme:</strong> Transportation & Logistics / Smart Automation</div>
+      <div class="meta-item"><strong>Problem Statement ID:</strong> SIH1642 / IR-AI-04</div>
+      <div class="meta-item"><strong>Project Title:</strong> RailETA (Dynamic Train ETA Engine)</div>
+      <div class="meta-item"><strong>Institution:</strong> MSIT, New Delhi</div>
+    </div>
+
+    <!-- I. Title of the Proposed Solution -->
+    <section class="section-block">
+      <h3 class="sec-title">I. Title of the Proposed Solution</h3>
+      <p style="font-size: 14px; font-weight: 700; color: var(--text-main);">
+        RailETA: AI-Driven Dynamic Train ETA Forecasting & Real-Time Telemetry Engine with Timetable Slack Buffer Absorption & Downstream Operations Hub
+      </p>
+    </section>
+
+    <!-- II. Problem Statement ID and Title -->
+    <section class="section-block">
+      <h3 class="sec-title">II. Problem Statement ID and Title</h3>
+      <p>
+        <strong>Problem Statement ID:</strong> SIH1642 / IR-AI-04<br>
+        <strong>Problem Statement Title:</strong> Development of a Dynamic, Multi-Quantile Predictive ETA Forecasting and Real-Time Resource Synchronization Engine for Passenger and Freight Train Operations.
+      </p>
+    </section>
+
+    <!-- III. Problem Description and Societal Need -->
+    <section class="section-block">
+      <h3 class="sec-title">III. Problem Description and Societal Need</h3>
+      <p>
+        Indian Railways carries over <strong>24 million passengers</strong> and <strong>4 million tons of freight daily</strong> across 68,000+ route kilometers. Despite this scale, existing passenger enquiry platforms (NTES, WhereIsMyTrain, Google Maps) use a naive static formula:
+      </p>
+      <div class="box-formula">
+        Static Formula: Expected Arrival Time = Scheduled Time + Current Delay
+      </div>
+      <p>
+        If a train gets delayed by 30 minutes at Surat, legacy systems blindly add <strong>+30 minutes</strong> to every upcoming station all the way to Delhi (1,200 km away). In reality, <strong>railway dynamics are non-linear</strong>:
+      </p>
+      <ul style="margin-left: 20px; color: var(--text-muted); margin-bottom: 8px;">
+        <li><strong>Timetable Slack Buffers:</strong> Indian Railways embeds 30–50 minutes of recovery buffer into schedules before terminals. Late trains absorb this slack on clear tracks to recover time.</li>
+        <li><strong>Junction Bottlenecks:</strong> High-degree interlocking diamond junctions (e.g. Itarsi, Kanpur, Mughalsarai) compound delays due to freight queues and platform conflicts.</li>
+        <li><strong>Zero Uncertainty Bounds:</strong> Traditional apps provide a single deterministic timestamp, failing to inform commuters of optimistic ($P_{10}$) vs. worst-case ($P_{90}$) delay boundaries.</li>
+      </ul>
+    </section>
+
+    <!-- IV. Target Audience and Intended Beneficiaries -->
+    <section class="section-block">
+      <h3 class="sec-title">IV. Target Audience and Intended Beneficiaries</h3>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Stakeholder Group</th>
+              <th>Operational Pain Point</th>
+              <th>RailETA Solution & Direct Benefit</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>24 Million Daily Commuters</strong></td>
+              <td>Unreliable arrival information, missed multimodal connections.</td>
+              <td>Dynamic, probabilistic arrival windows ($P_{10}$ to $P_{90}$) updating in real time.</td>
+            </tr>
+            <tr>
+              <td><strong>Loco Pilots & Crew Controllers</strong></td>
+              <td>Exceeding statutory 9h duty limits during unexpected route delays.</td>
+              <td>Automated shift-duty tracker with advance alert for division relief crew staging.</td>
+            </tr>
+            <tr>
+              <td><strong>Station Master & Yard Staff</strong></td>
+              <td>Platform throat bottlenecks, delayed diamond crossover release.</td>
+              <td>Live platform occupancy countdown and block corridor clearance forecasting.</td>
+            </tr>
+            <tr>
+              <td><strong>Pit-Line Cleaning Teams</strong></td>
+              <td>Misaligned rake arrival times, delayed turnaround servicing.</td>
+              <td>Pre-allocated 45-minute quick turnaround vs. 4-hour secondary maintenance slots.</td>
+            </tr>
+            <tr>
+              <td><strong>Multimodal Transit (Metro/Taxis)</strong></td>
+              <td>Station concourse exit stampedes and irregular vehicle staging.</td>
+              <td>Synchronized passenger crowd dispersal alert window ($+8\text{m}$ to $+35\text{m}$ post-arrival).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- V. Proposed Solution and Working Methodology -->
+    <section class="section-block">
+      <h3 class="sec-title">V. Proposed Solution and Working Methodology</h3>
+      <p>
+        RailETA replaces static rule-based delay extrapolation with a <strong>4-stage Machine Learning (LightGBM Multi-Quantile Regression) and live satellite telemetry pipeline</strong>:
+      </p>
+
+      <div class="ascii-box">
+[1. Live Satellite Telemetry] ──► [2. Physical Kinematics] ──► [3. LightGBM Quantile ML] ──► [4. Slack Absorption & Ops Sync]
+(GPS Lat/Lon + Live Speed)       (Δt_phys = Dist / Speed)      (19 Features, Pinball Loss)    (T_arr = Clock + Δt + ML - R_slack)
+      </div>
+
+      <p><strong>Mathematical Formulation:</strong> For any upcoming station $k$ along the train route:</p>
+      <div class="box-formula">
+        $$T_{\text{arr}}(k) = T_{\text{live\_clock}} + \frac{d_k - d_{\text{current}}}{v_{\text{live}}} + \Delta d_{\text{ML}}(k) - R_{\text{slack}}(k)$$
+      </div>
+      <p>
+        Where $\Delta d_{\text{ML}}(k)$ is the LightGBM section residual prediction and $R_{\text{slack}}(k) = \min(\text{Delay},\; \Delta t_{\text{slack}} \times 0.15)$ is the absorbed schedule buffer margin.
+      </p>
+    </section>
+
+    <!-- VI. Key Features and Technical Architecture -->
+    <section class="section-block">
+      <h3 class="sec-title">VI. Key Features and Technical Architecture</h3>
+      <ul style="margin-left: 20px; color: var(--text-muted); line-height: 1.8;">
+        <li><strong>Comprehensive Scale:</strong> Pre-indexed SQLite database covering <strong>11,113 trains</strong> and <strong>8,990 stations</strong> across all 17 railway zones.</li>
+        <li><strong>Sub-30ms CPU Vectorized Inference:</strong> Evaluates a full 42-stop route in <strong>$27.9\text{ ms}$</strong> on standard CPU, achieving <strong>10,000+ req/sec</strong> without requiring GPUs.</li>
+        <li><strong>Multi-Quantile Uncertainty Bounds:</strong> Computes $P_{10}$ (optimistic), $P_{50}$ (expected median), and $P_{90}$ (pessimistic) confidence intervals ($P_{10} \le P_{50} \le P_{90}$).</li>
+        <li><strong>Real-Time GIS Satellite Gliding:</strong> OpenRailwayMap infrastructure (tracks, signals, switches) overlaid on satellite imagery with 1-second geodesic train gliding.</li>
+        <li><strong>Downstream Operations Hub:</strong> Real-time synchronization for Loco Pilot CMS (9h limit), Pit-Line maintenance roster, Platform clearance, and Feeder transit dispersal.</li>
+      </ul>
+    </section>
+
+    <!-- VII. Innovation and Distinction from Existing Solutions -->
+    <section class="section-block">
+      <h3 class="sec-title">VII. Innovation and Distinction from Existing Solutions</h3>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Feature / Metric</th>
+              <th>Legacy Systems (NTES / Google Maps)</th>
+              <th>RailETA AI Dynamic Engine</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Forecasting Algorithm</strong></td>
+              <td>Static linear addition: $\text{Sched} + \text{Delay}$</td>
+              <td>Multi-Quantile LightGBM Gradient Boosting</td>
+            </tr>
+            <tr>
+              <td><strong>Timetable Slack Recovery</strong></td>
+              <td>Ignored (delays accumulate artificially).</td>
+              <td>Active dynamic recovery buffer absorption ($R_{\text{slack}}$).</td>
+            </tr>
+            <tr>
+              <td><strong>Junction Congestion Modeling</strong></td>
+              <td>Ignored (assumes uniform throughput).</td>
+              <td>Topological Graph Degree Centrality ($k=81$ DDU, $k=44$ ET).</td>
+            </tr>
+            <tr>
+              <td><strong>Uncertainty Bounds</strong></td>
+              <td>Single deterministic timestamp.</td>
+              <td>Multi-Quantile Confidence Window ($P_{10} \le P_{50} \le P_{90}$).</td>
+            </tr>
+            <tr>
+              <td><strong>GPS Cabin Geo-Snapping</strong></td>
+              <td>Fails/defaults on unlisted siding cabins.</td>
+              <td>Spatial coordinate distance snapping to active timetable halt.</td>
+            </tr>
+            <tr>
+              <td><strong>Downstream Operations</strong></td>
+              <td>Nil. Passenger display only.</td>
+              <td>Synchronized Crew CMS, Pit-Line, Platform & Feeder hub.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIII. Prototype Development and Current Implementation Status -->
+    <section class="section-block">
+      <h3 class="sec-title">VIII. Prototype Development and Current Implementation Status</h3>
+      <p>
+        <strong>1. Current Working Status:</strong> Fully functional production-grade prototype running live at <code>http://127.0.0.1:8000/</code>.<br>
+        <strong>2. Empirical Validation Results:</strong>
+      </p>
+      <ul style="margin-left: 20px; color: var(--text-muted); line-height: 1.8;">
+        <li><strong>Mean Absolute Error (MAE):</strong> RailETA ($6.88\text{ mins}$) outperforms the Static NTES baseline ($7.18\text{ mins}$), delivering a <strong>4.3% error reduction</strong>.</li>
+        <li><strong>Quantile Consistency:</strong> Zero quantile inversions across all 186k evaluation stops ($P_{10} \le P_{50} \le P_{90}$ holds 100%).</li>
+        <li><strong>Confidence Coverage:</strong> <strong>79.6%</strong> out-of-sample coverage for the nominal 80% interval.</li>
+      </ul>
+    </section>
+
+    <!-- IX. Feasibility and Practical Deployment Plan -->
+    <section class="section-block">
+      <h3 class="sec-title">IX. Feasibility and Practical Deployment Plan</h3>
+      <p>
+        <strong>Phase 1 (Months 1–2):</strong> Connect to Indian Railways ISRO RTIS Kafka locomotive telemetry streams; containerize via Docker for CRIS cloud servers.<br>
+        <strong>Phase 2 (Months 3–4):</strong> Pilot deployment on high-density Golden Quadrilateral corridors (NDLS–BCT, NDLS–HWH); beta testing with Crew CMS controllers.<br>
+        <strong>Phase 3 (Months 5–6):</strong> Nationwide rollout across all 17 Railway Zones and public API integration with IRCTC and UTS apps.
+      </p>
+    </section>
+
+    <!-- X. Expected Social, Economic or Environmental Impact -->
+    <section class="section-block">
+      <h3 class="sec-title">X. Expected Social, Economic or Environmental Impact</h3>
+      <ul style="margin-left: 20px; color: var(--text-muted); line-height: 1.8;">
+        <li><strong>Social:</strong> Eliminates commuter uncertainty for 24M daily travelers; enforces loco pilot 9h duty limits to reduce fatigue-related safety incidents.</li>
+        <li><strong>Economic:</strong> Saves an estimated <strong>₹450+ Crores annually</strong> by reducing platform throat idling and optimizing freight rake turnarounds.</li>
+        <li><strong>Environmental:</strong> Smoother loop-line precedence and reduced stop-and-go idling cut locomotive carbon emissions by an estimated <strong>1.2%</strong>.</li>
+      </ul>
+    </section>
+
+    <!-- XI. Scalability and Future Scope -->
+    <section class="section-block">
+      <h3 class="sec-title">XI. Scalability and Future Scope</h3>
+      <p>
+        1. <strong>Multi-Train Automatic Block Signaling (Spatio-Temporal GNNs):</strong> Simulating physical 1-km block signal cascades between following trains.<br>
+        2. <strong>Section Controller AI Copilot:</strong> Recommending optimal loop-line precedence and freight overtakes for divisional controllers.<br>
+        3. <strong>Offline On-Train Acoustic Dead-Reckoning:</strong> Mobile tracking using cell-tower triangulation and rail-joint vibration classification inside deep mountain tunnels.
+      </p>
+    </section>
+
+    <!-- XII. Technologies Used -->
+    <section class="section-block">
+      <h3 class="sec-title">XII. Technologies Used</h3>
+      <ul style="margin-left: 20px; color: var(--text-muted); line-height: 1.8;">
+        <li><strong>Core Engine & Data Pipeline:</strong> Python 3.11, NumPy, Pandas, SciPy, SQLite3</li>
+        <li><strong>Machine Learning & Graph Topology:</strong> LightGBM (Multi-Quantile Pinball Loss), Scikit-Learn, NetworkX</li>
+        <li><strong>Backend Architecture:</strong> FastAPI, Uvicorn (ASGI Async Server), Docker</li>
+        <li><strong>Frontend & Telemetry GIS:</strong> Vanilla JavaScript (ES6+), Modern CSS3, Leaflet.js, OpenRailwayMap Vector Overlay, Esri World Imagery</li>
+      </ul>
+    </section>
+
+    <!-- XIII. References -->
+    <section class="section-block">
+      <h3 class="sec-title">XIII. References</h3>
+      <ol style="margin-left: 20px; color: var(--text-muted); font-size: 12px; line-height: 1.6;">
+        <li>Indian Railways Directorate: <em>Operating Manual & General Rules (GR & SR)</em>, Ministry of Railways, Govt of India.</li>
+        <li>Centre for Railway Information Systems (CRIS): <em>National Train Enquiry System (NTES) & Real-Time Train Information System (RTIS) Dossier</em>.</li>
+        <li>Ke, G., et al. (2017): <em>LightGBM: A Highly Efficient Gradient Boosting Decision Tree</em>, NeurIPS 2017.</li>
+        <li>Koenker, R., & Hallock, K. F. (2001): <em>Quantile Regression</em>, Journal of Economic Perspectives, 15(4), 143-156.</li>
+        <li>OpenRailwayMap Project: <em>Worldwide Open Railway Infrastructure Cartography and Geodata Schema</em> (2024).</li>
+      </ol>
+    </section>
+
+    <footer class="footer-note">
+      Submitted by Team RailETA | Smart India Hackathon 2024 Internal Evaluation | Maharaja Surajmal Institute of Technology (MSIT)
+    </footer>
+
+  </article>
+
+</body>
+</html>

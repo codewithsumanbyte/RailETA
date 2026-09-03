@@ -1,0 +1,63 @@
+{
+  "feature_names": [
+    "section_dist_km",
+    "section_sched_duration_min",
+    "scheduled_speed_kmph",
+    "progress_ratio",
+    "remaining_dist_km",
+    "remaining_halts",
+    "dep_hour",
+    "sin_dep_time",
+    "cos_dep_time",
+    "is_night_run",
+    "is_source_junction",
+    "is_target_junction",
+    "is_interzonal",
+    "average_delay_minutes",
+    "pct_right_time",
+    "pct_significant_delay",
+    "train_category",
+    "from_zone",
+    "to_zone"
+  ],
+  "categorical_features": [
+    "train_category",
+    "from_zone",
+    "to_zone"
+  ],
+  "train_categories": [
+    "MAIL_EXPRESS",
+    "SUPERFAST",
+    "PREMIUM_SUPERFAST",
+    "PASSENGER_LOCAL"
+  ],
+  "zones": [
+    "UNKNOWN",
+    "CR",
+    "KR",
+    "SR",
+    "SWR",
+    "SCR",
+    "WCR",
+    "NER",
+    "NCR",
+    "WR",
+    "NR",
+    "NWR",
+    "SECR",
+    "?",
+    "ECR",
+    "SER",
+    "NFR",
+    "ER",
+    "ECOR"
+  ],
+  "metrics": {
+    "mae_p50": 6.177960700238479,
+    "rmse_p50": 8.758108186284106,
+    "r2_p50": 0.010939691841894361,
+    "picp_80": 79.2588385631123,
+    "accuracy_3min": 34.59321311940934,
+    "accuracy_7min": 69.359647877325
+  }
+}

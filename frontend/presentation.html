@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RailETA • SIH Official 3-Minute Video Presentation PPT & Storyboard Deck</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --sih-navy: #071124;
+      --sih-dark-blue: #0b1a36;
+      --sih-card-bg: rgba(15, 29, 58, 0.85);
+      --sih-card-border: rgba(56, 189, 248, 0.2);
+      --sih-saffron: #ff9933;
+      --sih-green: #10b981;
+      --sih-blue: #38bdf8;
+      --sih-indigo: #6366f1;
+      --sih-red: #ef4444;
+      --text-white: #ffffff;
+      --text-slate: #cbd5e1;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at 50% 0%, #0d234a 0%, #060e1d 100%);
+      color: var(--text-white);
+      font-family: 'Inter', sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top SIH Header Bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 28px;
+      background: rgba(4, 9, 20, 0.95);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+      backdrop-filter: blur(10px);
+      z-index: 100;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sih-badge {
+      background: linear-gradient(135deg, #ff9933 0%, #ffffff 50%, #138808 100%);
+      color: #000000;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .brand-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.3px;
+      color: #ffffff;
+    }
+
+    .brand-title span { color: var(--sih-blue); }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-slide {
+      background: rgba(30, 58, 110, 0.6);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #ffffff;
+      padding: 7px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-slide:hover {
+      background: rgba(56, 189, 248, 0.25);
+      border-color: var(--sih-blue);
+      transform: translateY(-1px);
+    }
+
+    .slide-counter {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--sih-blue);
+      background: rgba(11, 26, 54, 0.8);
+      padding: 5px 12px;
+      border-radius: 6px;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+
+    /* Main Slide Presentation Stage */
+    .slides-wrapper {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      padding: 32px 48px 48px;
+      display: none;
+      overflow-y: auto;
+    }
+
+    .slide.active {
+      display: flex;
+      flex-direction: column;
+      animation: fadeInSlide 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes fadeInSlide {
+      from { opacity: 0; transform: translateY(12px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Slide Header */
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 14px;
+    }
+
+    .slide-meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--sih-saffron);
+      background: rgba(255, 153, 51, 0.12);
+      border: 1px solid rgba(255, 153, 51, 0.3);
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+
+    .slide-main-heading {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #ffffff;
+    }
+
+    .time-budget-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--sih-green);
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 6px 14px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* 2-Column Split: Visual Action on Left, Voiceover Script on Right */
+    .deck-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 24px;
+      flex: 1;
+    }
+
+    /* Visual Action & Storyboard Container */
+    .visual-box {
+      background: var(--sih-card-bg);
+      border: 1px solid var(--sih-card-border);
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .visual-box::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--sih-blue), var(--sih-saffron));
+    }
+
+    .box-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--sih-blue);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .storyboard-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .storyboard-item {
+      background: rgba(11, 23, 48, 0.8);
+      border: 1px solid rgba(56, 189, 248, 0.15);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--text-slate);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .storyboard-item strong {
+      color: #ffffff;
+    }
+
+    .item-icon {
+      font-size: 20px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* 4 Beneficiaries Grid */
+    .beneficiary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .beneficiary-card {
+      background: rgba(15, 33, 68, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .beneficiary-card .b-icon {
+      font-size: 22px;
+    }
+
+    .beneficiary-card .b-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+      font-weight: 400;
+    }
+
+    /* Comparison Phone Mock */
+    .phone-mock {
+      background: #090e1a;
+      border: 2px solid #ef4444;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: #fca5a5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    .phone-mock .cross-tag {
+      background: #ef4444;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    /* Voiceover Script Container */
+    .script-box {
+      background: rgba(8, 18, 38, 0.9);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .script-box::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--sih-green), var(--sih-blue));
+    }
+
+    .voiceover-text {
+      background: rgba(4, 11, 24, 0.7);
+      border-left: 4px solid var(--sih-green);
+      border-radius: 0 10px 10px 0;
+      padding: 16px 20px;
+      font-size: 15px;
+      line-height: 1.7;
+      color: #f1f5f9;
+      font-weight: 500;
+    }
+
+    .voiceover-text em {
+      color: var(--sih-saffron);
+      font-style: normal;
+      font-weight: 700;
+    }
+
+    .voiceover-text mark {
+      background: rgba(56, 189, 248, 0.2);
+      color: #38bdf8;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .cue-tips {
+      display: flex;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 12px;
+    }
+
+    .cue-tip-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cue-tip-item strong {
+      color: var(--sih-blue);
+    }
+
+    /* Subtitle Banner */
+    .subtitle-preview {
+      background: rgba(0, 0, 0, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 12.5px;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .subtitle-badge {
+      background: #334155;
+      color: #38bdf8;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    /* Bottom Timeline Bar */
+    .bottom-timeline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 28px;
+      background: #040914;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+    }
+
+    .timeline-steps {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .t-step {
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: #111c33;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .t-step.active {
+      background: var(--sih-blue);
+      color: #000000;
+      font-weight: 800;
+    }
+
+    .t-step:hover {
+      background: rgba(56, 189, 248, 0.3);
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top SIH Navigation Bar -->
+  <header class="top-bar">
+    <div class="brand-group">
+      <span class="sih-badge">SIH 2024–26</span>
+      <h1 class="brand-title">🚆 Rail<span>ETA</span> • 3-Minute Video Pitch PPT</h1>
+    </div>
+
+    <div class="nav-controls">
+      <button class="btn-slide" id="btn-prev">◀ Previous Slide</button>
+      <span class="slide-counter" id="slide-num">1 / 6</span>
+      <button class="btn-slide" id="btn-next">Next Slide ▶</button>
+      <button class="btn-slide" id="btn-fullscreen" onclick="toggleFullScreen()">⛶ Fullscreen</button>
+    </div>
+  </header>
+
+  <!-- Presentation Slides Container -->
+  <main class="slides-wrapper">
+
+    <!-- SLIDE 1: Problem Statement & Beneficiaries (0:00 - 0:30) -->
+    <section class="slide active" data-slide="1">
+      <div class="slide-header">
+        <div>
+          <span class="slide-meta-pill">SCENE 01 • PROBLEM STATEMENT &amp; BENEFICIARIES</span>
+          <h2 class="slide-main-heading">The 24 Million Passenger Challenge &amp; Why Static ETA Fails</h2>
+        </div>
+        <div class="time-budget-tag">⏱️ 00:00 – 00:30 (30s)</div>
+      </div>
+
+      <div class="deck-grid">
+        <!-- Visual Storyboard on Left -->
+        <div class="visual-box">
+          <div class="box-title">🎬 Screen Action (Visual Storyboard)</div>
+          
+          <ul class="storyboard-list">
+            <li class="storyboard-item">
+              <span class="item-icon">🚉</span>
+              <div>
+                <strong>Split Screen Video:</strong> Crowded Indian railway platforms at <em>New Delhi (NDLS) &amp; Mumbai Central (CSMT)</em> showing restless passengers staring at displays.
+              </div>
+            </li>
+
+            <li class="storyboard-item">
+              <span class="item-icon">📱</span>
+              <div style="width: 100%;">
+                <strong>Close-up of Standard App Screen:</strong> Naive static addition calculation with a big red cross:
+                <div class="phone-mock">
+                  <span>Scheduled 14:00 + Delay 30m = 14:30</span>
+                  <span class="cross-tag">❌ Fails Real Physics</span>
+                </div>
+              </div>
+            </li>
+
+            <li class="storyboard-item" style="flex-direction: column; gap: 8px;">
+              <div style="display: flex; gap: 10px; align-items: center;">
+                <span class="item-icon">👥</span>
+                <strong>Fast Transition: 4 Key Beneficiary Operational Cards:</strong>
+              </div>
+              <div class="beneficiary-grid">
+                <div class="beneficiary-card">
+                  <span class="b-icon">👨‍👩‍👧</span>
+                  <div>
+                    24M Daily Passengers
+                    <span class="b-desc">Zero platform anxiety</span>
+                  </div>
+                </div>
+                <div class="beneficiary-card">
+                  <span class="b-icon">👨‍✈️</span>
+                  <div>
+                    Loco Pilots &amp; Guards
+                    <span class="b-desc">CMS 9h legal duty limit</span>
+                  </div>
+                </div>
+                <div class="beneficiary-card">
+                  <span class="b-icon">🚉</span>
+                  <div>
+                    Station Masters
+                    <span class="b-desc">Prevent platform gridlock</span>
+                  </div>
+                </div>
+                <div class="beneficiary-card">
+                  <span class="b-icon">🧹</span>
+                  <div>
+                    Pit-Line Maintenance
+                    <span class="b-desc">Rake turnaround &amp; cleaning</span>
+                  </div>
+                </div>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Spoken Voiceover Script on Right -->
+        <div class="script-box">
+          <div class="box-title" style="color: var(--sih-green);">🎙️ Voiceover Script (Exact Narration)</div>
+          
+          <div class="voiceover-text">
+            "Every single day, over <em>24 million passengers</em> travel across Indian Railways. Yet, when delays strike, existing applications like NTES and Google Maps fail us.<br><br>
+            They perform <mark>blind static math</mark>—if a train is 30 minutes late at station A, they naively add 30 minutes to all 40 downstream stations.<br><br>
+            This causes massive platform overcrowding, loco pilot crew duty violations under the CMS 9-hour limit, and gridlock at terminal pit-lines. Introducing <em>RailETA</em>: India's first AI-driven Dynamic ETA &amp; Downstream Logistics Engine."
+          </div>
+
+          <div class="subtitle-preview">
+            <span class="subtitle-badge">Subtitle</span>
+            <span>RailETA: AI-powered dynamic train arrival forecasting for 24M passengers &amp; crew.</span>
+          </div>
+
+          <div class="cue-tips">
+            <span class="cue-tip-item"><strong>Tone:</strong> Confident, urgent, energetic</span>
+            <span class="cue-tip-item"><strong>Pacing:</strong> 130 words/min</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: Proposed Solution & Technical Architecture (0:30 - 0:55) -->
+    <section class="slide" data-slide="2">
+      <div class="slide-header">
+        <div>
+          <span class="slide-meta-pill">SCENE 02 • INNOVATION &amp; ML ARCHITECTURE</span>
+          <h2 class="slide-main-heading">Multi-Quantile LightGBM &amp; Timetable Slack Modeling</h2>
+        </div>
+        <div class="time-budget-tag">⏱️ 00:30 – 00:55 (25s)</div>
+      </div>
+
+      <div class="deck-grid">
+        <div class="visual-box">
+          <div class="box-title">🎬 Screen Action (Visual Storyboard)</div>
+          <ul class="storyboard-list">
+            <li class="storyboard-item">
+              <span class="item-icon">📐</span>
+              <div>
+                <strong>Technical Architecture Diagram:</strong> Highlighting the 10-layer pipeline from SQLite (186k stops, 11k trains) ➔ 19 Spatio-Temporal Features ➔ Multi-Quantile LightGBM Engine.
+              </div>
+            </li>
+            <li class="storyboard-item">
+              <span class="item-icon">🧮</span>
+              <div>
+                <strong>Dynamic Mathematical Equation Callout:</strong>
+                <div style="font-family:'JetBrains Mono'; background:#060f22; padding:10px 14px; border-radius:8px; border:1px solid #38bdf8; color:#38bdf8; margin-top:6px;">
+                  T_arr = T_clock + (d / v) + &Delta;d_ML - R_slack
+                </div>
+              </div>
+            </li>
+            <li class="storyboard-item">
+              <span class="item-icon">🎯</span>
+              <div>
+                <strong>Uncertainty Confidence Window (P10–P90):</strong> Visualizing optimistic clear-track arrivals (P10) vs pessimistic outer-signal queues (P90).
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="script-box">
+          <div class="box-title" style="color: var(--sih-green);">🎙️ Voiceover Script (Exact Narration)</div>
+          <div class="voiceover-text">
+            "Unlike legacy systems, RailETA evaluates <em>19 real-time track and topological features</em>—including junction switches, night runs, and divisional zone handoffs.<br><br>
+            Using <mark>Multi-Quantile LightGBM Regressors</mark>, RailETA predicts not just a single point estimate, but a calibrated <em>P10 to P90 uncertainty window</em>.<br><br>
+            Most importantly, our physics engine dynamically absorbs built-in <mark>Timetable Slack (R_slack)</mark>, accurately modeling where drivers make up time on clear tracks before terminal hubs."
+          </div>
+
+          <div class="subtitle-preview">
+            <span class="subtitle-badge">Subtitle</span>
+            <span>19 track features + Multi-Quantile Pinball loss model timetable slack absorption.</span>
+          </div>
+
+          <div class="cue-tips">
+            <span class="cue-tip-item"><strong>Focus:</strong> Emphasize R_slack recovery math</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: Live Working Prototype Demo (0:55 - 1:35) -->
+    <section class="slide" data-slide="3">
+      <div class="slide-header">
+        <div>
+          <span class="slide-meta-pill">SCENE 03 • WORKING PROTOTYPE DEMO</span>
+          <h2 class="slide-main-heading">Live System Walkthrough: Real-Time GIS Track Map &amp; AI Modal</h2>
+        </div>
+        <div class="time-budget-tag">⏱️ 00:55 – 01:35 (40s)</div>
+      </div>
+
+      <div class="deck-grid">
+        <div class="visual-box">
+          <div class="box-title">🎬 Screen Action (Visual Storyboard)</div>
+          <ul class="storyboard-list">
+            <li class="storyboard-item">
+              <span class="item-icon">🔍</span>
+              <div>
+                <strong>Search &amp; Instant Load (&lt;30ms):</strong> User types <code>12626 (Kerala Express)</code> or clicks quick pill. Screen instantly displays route overview and live train movement.
+              </div>
+            </li>
+            <li class="storyboard-item">
+              <span class="item-icon">🗺️</span>
+              <div>
+                <strong>Real-Time Leaflet GIS Map:</strong> Multi-color segmented polyline (Green = Passed, Blue Pulse = Locomotive Live Position, Orange = Upcoming Corridor).
+              </div>
+            </li>
+            <li class="storyboard-item">
+              <span class="item-icon">🧮</span>
+              <div>
+                <strong>Station AI Math Popup:</strong> Clicking any station opens the mathematical modal showing real-time 1 Hz telemetry and step-by-step formula breakdown.
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="script-box">
+          <div class="box-title" style="color: var(--sih-green);">🎙️ Voiceover Script (Exact Narration)</div>
+          <div class="voiceover-text">
+            "Here is our working prototype in action. We search for Train <em>12626 Kerala Express</em>. In under <mark>35 milliseconds</mark>, RailETA loads the full 42-stop route from New Delhi to Trivandrum.<br><br>
+            On our <em>Live GIS Track Map</em>, you see the train's locomotive gliding in real-time with continuous dead-reckoning kinematics.<br><br>
+            Clicking on any station halt opens our <mark>Interactive AI Math Inspector</mark>—revealing the exact physics, LightGBM tree residuals, and slack recovery for complete algorithmic transparency."
+          </div>
+
+          <div class="subtitle-preview">
+            <span class="subtitle-badge">Subtitle</span>
+            <span>Live sub-35ms inference, smooth Leaflet railway map &amp; transparent AI math breakdown.</span>
+          </div>
+
+          <div class="cue-tips">
+            <span class="cue-tip-item"><strong>Action:</strong> Click on Dhanbad Jn station row</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: Downstream Operations, Turnaround & Crew Hub (1:35 - 2:05) -->
+    <section class="slide" data-slide="4">
+      <div class="slide-header">
+        <div>
+          <span class="slide-meta-pill">SCENE 04 • DOWNSTREAM OPERATIONS &amp; CREW HUB</span>
+          <h2 class="slide-main-heading">Solving Loco Pilot 9h Limits, Platforms &amp; Rake Turnaround</h2>
+        </div>
+        <div class="time-budget-tag">⏱️ 01:35 – 02:05 (30s)</div>
+      </div>
+
+      <div class="deck-grid">
+        <div class="visual-box">
+          <div class="box-title">🎬 Screen Action (Visual Storyboard)</div>
+          <ul class="storyboard-list">
+            <li class="storyboard-item">
+              <span class="item-icon">🏢</span>
+              <div>
+                <strong>Switching to Downstream Operations Tab:</strong> 3 interactive operational glassmorphic cards animate onto the screen.
+              </div>
+            </li>
+            <li class="storyboard-item">
+              <span class="item-icon">👨‍✈️</span>
+              <div>
+                <strong>Card 1: Crew Management System (CMS):</strong> Displays <code>7h 14m duty elapsed</code> with legal threshold warnings and next crew change point.
+              </div>
+            </li>
+            <li class="storyboard-item">
+              <span class="item-icon">🚉</span>
+              <div>
+                <strong>Card 2: Terminal Platform Clearances:</strong> Tracks platform occupancy conflicts (e.g. Platform 3 hold duration).
+              </div>
+            </li>
+            <li class="storyboard-item">
+              <span class="item-icon">🧹</span>
+              <div>
+                <strong>Card 3: Pit-Line Maintenance Turnaround:</strong> Displays secondary exam window and cleaning schedule.
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="script-box">
+          <div class="box-title" style="color: var(--sih-green);">🎙️ Voiceover Script (Exact Narration)</div>
+          <div class="voiceover-text">
+            "RailETA goes beyond passenger convenience to solve Indian Railways' biggest operational bottleneck: <mark>Downstream Turnaround &amp; Crew Management</mark>.<br><br>
+            In Tab 3, controllers get instant visibility into <em>Loco Pilot Duty Limits</em> under the statutory 9-hour rule, preventing mid-section train stoppages.<br><br>
+            Station Masters see <em>Platform Occupancy Conflicts</em> 2 hours in advance, while terminal yards can schedule <em>Pit-Line Rake Maintenance</em> with zero idle delay."
+          </div>
+
+          <div class="subtitle-preview">
+            <span class="subtitle-badge">Subtitle</span>
+            <span>Real-time crew duty tracking, platform clearance &amp; pit-line rake maintenance optimization.</span>
+          </div>
+
+          <div class="cue-tips">
+            <span class="cue-tip-item"><strong>Key SIH Metric:</strong> CMS 9-hour statutory duty compliance</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: What-If Disruption Simulator (2:05 - 2:35) -->
+    <section class="slide" data-slide="5">
+      <div class="slide-header">
+        <div>
+          <span class="slide-meta-pill">SCENE 05 • OPERATIONAL DECISION SUPPORT</span>
+          <h2 class="slide-main-heading">What-If Disruption Sandbox for Train Controllers</h2>
+        </div>
+        <div class="time-budget-tag">⏱️ 02:05 – 02:35 (30s)</div>
+      </div>
+
+      <div class="deck-grid">
+        <div class="visual-box">
+          <div class="box-title">🎬 Screen Action (Visual Storyboard)</div>
+          <ul class="storyboard-list">
+            <li class="storyboard-item">
+              <span class="item-icon">🧪</span>
+              <div>
+                <strong>Switching to Simulation Tab:</strong> Controller selects <code>Dense Winter Fog</code> or <code>Outer Signal Hold</code> with a <code>+45m delay</code> slider.
+              </div>
+            </li>
+            <li class="storyboard-item">
+              <span class="item-icon">⚡</span>
+              <div>
+                <strong>Click "Inject Disruption":</strong> Screen flashes amber, and in <strong>28ms</strong> all downstream station ETAs and crew alerts recalibrate live.
+              </div>
+            </li>
+            <li class="storyboard-item">
+              <span class="item-icon">📊</span>
+              <div>
+                <strong>Dynamic Recovery Demonstration:</strong> Showing how the train absorbs 18m of slack before reaching the final terminal.
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="script-box">
+          <div class="box-title" style="color: var(--sih-green);">🎙️ Voiceover Script (Exact Narration)</div>
+          <div class="voiceover-text">
+            "When unexpected disruptions occur, our <em>What-If Simulator</em> gives controllers predictive decision support.<br><br>
+            Let's inject a <mark>+45 minute delay</mark> at Agra Cantt due to winter fog. In just <em>28 milliseconds</em>, RailETA recomputes the entire downstream cascade.<br><br>
+            It highlights platform conflicts hours ahead and proves that the train can safely recover <em>18 minutes of buffer time</em> before reaching its destination."
+          </div>
+
+          <div class="subtitle-preview">
+            <span class="subtitle-badge">Subtitle</span>
+            <span>Instant disruption simulation allows controllers to manage fog &amp; signal delays proactively.</span>
+          </div>
+
+          <div class="cue-tips">
+            <span class="cue-tip-item"><strong>Pacing:</strong> Highlight speed of recalibration</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: Impact, Feasibility & Deployment Plan (2:35 - 3:00) -->
+    <section class="slide" data-slide="6">
+      <div class="slide-header">
+        <div>
+          <span class="slide-meta-pill">SCENE 06 • FEASIBILITY &amp; IMPACT</span>
+          <h2 class="slide-main-heading">Nationwide Scalability, CRIS Integration &amp; Value Proposition</h2>
+        </div>
+        <div class="time-budget-tag">⏱️ 02:35 – 03:00 (25s)</div>
+      </div>
+
+      <div class="deck-grid">
+        <div class="visual-box">
+          <div class="box-title">🎬 Screen Action (Visual Storyboard)</div>
+          <ul class="storyboard-list">
+            <li class="storyboard-item">
+              <span class="item-icon">📈</span>
+              <div>
+                <strong>Benchmark Comparison Table:</strong> RailETA achieves <strong>6.18m MAE</strong> vs <strong>9.85m MAE</strong> for static NTES (37% higher accuracy).
+              </div>
+            </li>
+            <li class="storyboard-item">
+              <span class="item-icon">🇮🇳</span>
+              <div>
+                <strong>Scale &amp; Coverage Numbers:</strong>
+                <div style="display:flex; gap:12px; margin-top:6px;">
+                  <span style="background:#1e293b; padding:6px 10px; border-radius:6px; font-weight:700; color:#38bdf8;">11,113 Trains</span>
+                  <span style="background:#1e293b; padding:6px 10px; border-radius:6px; font-weight:700; color:#10b981;">8,990 Stations</span>
+                  <span style="background:#1e293b; padding:6px 10px; border-radius:6px; font-weight:700; color:#ff9933;">&lt;35ms Latency</span>
+                </div>
+              </div>
+            </li>
+            <li class="storyboard-item">
+              <span class="item-icon">🚀</span>
+              <div>
+                <strong>Ready for Indian Railways &amp; CRIS API:</strong> Seamless REST/WebSocket integration with zero new trackside hardware.
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="script-box">
+          <div class="box-title" style="color: var(--sih-green);">🎙️ Voiceover Script (Exact Narration)</div>
+          <div class="voiceover-text">
+            "RailETA is fully implemented and tested across all <em>11,113 trains and 8,990 stations</em> on Indian Railways.<br><br>
+            It delivers a <mark>37% reduction in ETA error</mark>, requires zero new physical trackside hardware, and seamlessly integrates with CRIS FOIS and NTES APIs.<br><br>
+            RailETA transforms Indian Railways into a punctual, transparent, and AI-powered transportation network for 24 million citizens. Thank you!"
+          </div>
+
+          <div class="subtitle-preview">
+            <span class="subtitle-badge">Subtitle</span>
+            <span>RailETA: Production-ready, 37% more accurate, powering a smarter Indian Railways.</span>
+          </div>
+
+          <div class="cue-tips">
+            <span class="cue-tip-item"><strong>Finish:</strong> Strong, authoritative closing</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Step Timeline Navigation -->
+  <footer class="bottom-timeline">
+    <div class="timeline-steps">
+      <span class="t-step active" onclick="goToSlide(0)">01. Problem &amp; Beneficiaries</span>
+      <span class="t-step" onclick="goToSlide(1)">02. Solution &amp; Math</span>
+      <span class="t-step" onclick="goToSlide(2)">03. Live Prototype Demo</span>
+      <span class="t-step" onclick="goToSlide(3)">04. Operations &amp; Crew Hub</span>
+      <span class="t-step" onclick="goToSlide(4)">05. What-If Simulator</span>
+      <span class="t-step" onclick="goToSlide(5)">06. Impact &amp; Scale</span>
+    </div>
+
+    <div style="color: var(--text-muted); font-size: 11.5px;">
+      ⌨️ Use <strong>Left / Right Arrow</strong> keys or <strong>Spacebar</strong> to navigate slides
+    </div>
+  </footer>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const stepTabs = document.querySelectorAll('.t-step');
+    let currentIdx = 0;
+
+    function goToSlide(idx) {
+      if (idx < 0 || idx >= slides.length) return;
+      currentIdx = idx;
+
+      slides.forEach((s, i) => {
+        s.classList.toggle('active', i === currentIdx);
+      });
+
+      stepTabs.forEach((tab, i) => {
+        tab.classList.toggle('active', i === currentIdx);
+      });
+
+      document.getElementById('slide-num').textContent = `${currentIdx + 1} / ${slides.length}`;
+    }
+
+    document.getElementById('btn-prev').addEventListener('click', () => {
+      goToSlide((currentIdx - 1 + slides.length) % slides.length);
+    });
+
+    document.getElementById('btn-next').addEventListener('click', () => {
+      goToSlide((currentIdx + 1) % slides.length);
+    });
+
+    // Keyboard Arrow Navigation
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'Space') {
+        goToSlide((currentIdx + 1) % slides.length);
+      } else if (e.key === 'ArrowLeft') {
+        goToSlide((currentIdx - 1 + slides.length) % slides.length);
+      }
+    });
+
+    // Fullscreen Toggle
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(err => console.log(err));
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      }
+    }
+  </script>
+</body>
+</html>

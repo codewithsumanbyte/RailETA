@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RailETA • Real-Time Live Train GPS Tracking & Dynamic Arrival Forecast</title>
+  <meta name="description" content="Live real-time train GPS position, moving train tracking, dynamic arrival time (ETA), and Indian Railways route map.">
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Leaflet CSS for Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+
+  <!-- Application CSS -->
+  <link rel="stylesheet" href="style.css?v=26.0">
+</head>
+<body>
+
+  <!-- Minimalist Top Navigation Header -->
+  <header class="app-header">
+    <div class="container header-container">
+      <div class="logo-group">
+        <div class="logo-symbol">🚆</div>
+        <div class="logo-text">
+          <span class="logo-title">Rail<span class="logo-accent">ETA</span></span>
+          <span class="logo-tagline">Real-Time Live Train Forecast</span>
+        </div>
+      </div>
+      <div class="live-clock-pill">
+        <span class="pulse-green"></span>
+        <span id="ist-clock">IST: --:--:--</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section with Fullscreen Vande Bharat Background -->
+  <section class="hero-section landing-mode" id="hero-section">
+    <div class="hero-bg-overlay"></div>
+    <div class="container hero-inner">
+      <div class="hero-text-center">
+        <h1 class="hero-heading" id="hero-title">Track Any Indian Train with AI Precision</h1>
+        <p class="hero-subtext" id="hero-desc">Predict exact arrival times, timetable slack absorption, and live train movement with Multi-Quantile Machine Learning</p>
+      </div>
+
+      <!-- Clean Centered Search Bar -->
+      <div class="main-search-wrapper">
+        <div class="search-input-box">
+          <span class="search-magnifier">🔍</span>
+          <input type="text" id="train-search-input" placeholder="Search Train Number or Name (e.g. 12471, 12626, Rajdhani)..." autocomplete="off">
+          <button class="search-action-btn" id="btn-search">Track Live Train</button>
+        </div>
+        <!-- Autocomplete Suggestions -->
+        <div class="search-dropdown" id="search-suggestions"></div>
+      </div>
+
+      <!-- Quick Popular Train Chips -->
+      <div class="quick-train-wrapper">
+        <span class="pills-title">Popular Trains:</span>
+        <div class="quick-train-pills">
+          <button class="train-pill" data-train="12471">🚆 12471 Swaraj Express</button>
+          <button class="train-pill" data-train="12626">⚡ 12626 Kerala Express</button>
+          <button class="train-pill" data-train="12301">🚄 12301 Howrah Rajdhani</button>
+          <button class="train-pill" data-train="12002">🚅 12002 Bhopal Shatabdi</button>
+          <button class="train-pill" data-train="12821">🌊 12821 Dhauli Express</button>
+          <button class="train-pill" data-train="12936">🏙️ 12936 Intercity Express</button>
+        </div>
+      </div>
+
+      <!-- How to Use / System Feature Guide (Shown on Landing Page) -->
+      <div class="how-it-works-section" id="how-it-works-guide">
+        <h3 class="how-section-heading">How RailETA Works</h3>
+        <div class="how-it-works-grid">
+          <div class="how-card">
+            <div class="how-icon-circle">🔍</div>
+            <h4 class="how-card-title">1. Search Any Indian Train</h4>
+            <p class="how-card-desc">Enter any of 11,113 trains. Connects live to official RailRadar satellite telemetry & NTES feeds with zero delay.</p>
+          </div>
+
+          <div class="how-card highlight">
+            <div class="how-icon-circle">🧠</div>
+            <h4 class="how-card-title">2. AI Dynamic ETA Engine</h4>
+            <p class="how-card-desc">LightGBM Machine Learning model calculates exact section delay residuals, timetable slack recovery, and multi-quantile bounds (P10, P50, P90).</p>
+          </div>
+
+          <div class="how-card">
+            <div class="how-icon-circle">🗺️</div>
+            <h4 class="how-card-title">3. Live Map & Station AI Math</h4>
+            <p class="how-card-desc">Watch continuous train gliding on physical railway tracks and click any station row to inspect step-by-step mathematical AI calculations.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Main Live Dashboard Shell (Hidden initially, revealed on search) -->
+  <main id="main-dashboard" class="main-dashboard-container hidden">
+    <div class="container main-wrapper">
+
+    <!-- Primary Live Moving Train Banner -->
+    <section class="train-hero-card" id="train-hero-card">
+      
+      <!-- Real-Time Telemetry Bar with Speed -->
+      <div class="live-ticker-banner">
+        <div class="ticker-left">
+          <span class="live-pill-red">🔴 LIVE TELEMETRY</span>
+          <span class="ticker-text" id="ticker-status-text">Train moving at 92 km/h • Next Halt in 14 km</span>
+        </div>
+      </div>
+
+      <!-- Train Title & Running Status -->
+      <div class="hero-card-top">
+        <div class="train-title-area">
+          <div class="train-badge-row">
+            <span class="train-num-badge" id="card-train-no">Train 12626</span>
+            <span class="train-type-badge" id="card-train-cat">Superfast Express</span>
+          </div>
+          <h2 class="train-name" id="card-train-name">Kerala Express</h2>
+          <p class="train-route" id="card-train-route">New Delhi (NDLS) ➔ Trivandrum Central (TVC)</p>
+        </div>
+
+        <div class="train-status-badge-area">
+          <div class="status-badge-big badge-delayed" id="card-status-badge">
+            <span class="status-dot"></span>
+            <span id="card-delay-text">Running 25 min late</span>
+          </div>
+          <p class="status-subtext" id="card-status-sub">Between Bhopal Jn & Itarsi Jn</p>
+        </div>
+      </div>
+
+      <!-- Live Moving Progress Bar -->
+      <div class="route-progress-strip">
+        <div class="progress-bar-container">
+          <div class="progress-bar-fill" id="progress-fill" style="width: 45%;"></div>
+          <div class="progress-loco-pin" id="progress-loco-pin" style="left: 45%;">🚆</div>
+        </div>
+        <div class="progress-endpoints">
+          <span id="progress-origin">NDLS (0 km)</span>
+          <span class="current-loc-pin" id="progress-current">📍 Next Halt: Itarsi Jn (ETA: 12:44)</span>
+          <span id="progress-dest">TVC (3,010 km)</span>
+        </div>
+      </div>
+
+      <!-- 4 Live Telemetry Metrics -->
+      <div class="key-metrics-grid">
+        <div class="metric-block speed-block">
+          <span class="metric-label">Live Instantaneous Speed</span>
+          <div class="speed-dial-row">
+            <span class="metric-value text-primary" id="card-speed">92 km/h</span>
+          </div>
+          <span class="metric-sub" id="card-speed-sub">Track Section MPS: 110 km/h</span>
+        </div>
+
+        <div class="metric-block">
+          <span class="metric-label">Approaching Next Station</span>
+          <span class="metric-value text-accent" id="card-next-station">Itarsi Jn (ET)</span>
+          <span class="metric-sub" id="card-next-countdown">Distance: ~12.4 km • ETA: in 8 mins</span>
+        </div>
+
+        <div class="metric-block highlight">
+          <span class="metric-label">Final Destination Expected Arrival</span>
+          <span class="metric-value text-primary" id="card-dest-eta">15:27:00</span>
+          <span class="metric-sub" id="card-dest-window">Uncertainty Window: 14:45 – 20:37</span>
+        </div>
+
+        <div class="metric-block">
+          <span class="metric-label">Journey Progress</span>
+          <span class="metric-value" id="card-journey-progress">1,388 km (46.1%)</span>
+          <span class="metric-sub" id="card-dist-remaining">1,622 km remaining to TVC</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Clean Tab Navigation (3 Focus Views) -->
+    <div class="tabs-nav-bar">
+      <button class="nav-tab active" data-tab="tab-map">
+        <span class="tab-icon">🗺️</span>
+        <span class="tab-text">Real-Time GIS Map</span>
+      </button>
+      <button class="nav-tab" data-tab="tab-timeline">
+        <span class="tab-icon">📋</span>
+        <span class="tab-text">Live Schedule & Dynamic ETA</span>
+      </button>
+      <button class="nav-tab" data-tab="tab-operations">
+        <span class="tab-icon">🏢</span>
+        <span class="tab-text">Downstream Operations Hub</span>
+      </button>
+    </div>
+
+    <!-- ==================================================== -->
+    <!-- TAB 1: LIVE MOVING TRAIN MAP                         -->
+    <!-- ==================================================== -->
+    <section id="tab-map" class="tab-content active">
+      <div class="content-card map-card-wrapper">
+        <div class="card-title-bar">
+          <div>
+            <h3 class="section-title">National Railway GIS Live Trajectory Map</h3>
+            <p class="section-desc">Watch the train physically glide in real-time along actual railway tracks with live directional heading</p>
+          </div>
+          <div class="map-action-controls">
+            <!-- Map Theme Switcher -->
+            <div class="map-theme-buttons">
+              <button class="map-theme-btn active" data-map-layer="hybrid">🛰️ Satellite + Tracks</button>
+              <button class="map-theme-btn" data-map-layer="railway">🚄 OpenRailwayMap</button>
+              <button class="map-theme-btn" data-map-layer="osm">🗺️ Street Map</button>
+              <button class="map-theme-btn" data-map-layer="dark">🌙 Dark Rail</button>
+            </div>
+            <button class="btn-outline-sm" id="btn-recenter-map">🎯 Follow Train</button>
+          </div>
+        </div>
+
+        <!-- Live Leaflet Map Container -->
+        <div id="leaflet-map" class="map-view"></div>
+
+        <div class="map-legend-bar">
+          <div class="map-legend-item"><span class="dot-green"></span> Completed Route Track</div>
+          <div class="map-legend-item"><span class="dot-blue"></span> 🚆 Active Train (Gliding in Real-Time)</div>
+          <div class="map-legend-item"><span class="dot-amber"></span> Next Approaching Halt</div>
+          <div class="map-legend-item"><span class="dot-gray"></span> Remaining Route Track Ahead</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================== -->
+    <!-- TAB 2: LIVE STATION HALTS & DYNAMIC ETA              -->
+    <!-- ==================================================== -->
+    <section id="tab-timeline" class="tab-content">
+      <div class="content-card">
+        <div class="card-title-bar">
+          <div>
+            <h3 class="section-title">Station-by-Station Live Schedule & Dynamic ETA</h3>
+            <p class="section-desc">Real-time arrival countdowns, distance remaining, and delay recalculations updating every second</p>
+          </div>
+          <div class="timeline-legend">
+            <span class="legend-item"><span class="legend-circle circle-passed"></span> Passed</span>
+            <span class="legend-item"><span class="legend-circle circle-current"></span> Next Halt</span>
+            <span class="legend-item"><span class="legend-circle circle-upcoming"></span> Dynamic ETA</span>
+          </div>
+        </div>
+
+        <div class="timeline-list" id="timeline-container">
+          <!-- Dynamically populated station cards with live countdowns and clickable AI math modals -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================== -->
+    <!-- TAB 3: DOWNSTREAM OPERATIONS & TURNAROUND HUB        -->
+    <!-- ==================================================== -->
+    <section id="tab-operations" class="tab-content">
+      <div class="content-card">
+        <div class="card-title-bar">
+          <div>
+            <h3 class="section-title">Downstream Operations, Turnaround & Crew Hub</h3>
+            <p class="section-desc">Automated railway resource synchronization: Loco Pilot shift duty (9h limit), pit-line maintenance, and platform occupancy</p>
+          </div>
+          <span class="hub-live-badge"><span class="pulse-green"></span> LIVE DISPATCH STREAM</span>
+        </div>
+
+        <div class="ops-hub-grid" id="ops-hub-container">
+          <!-- Populated dynamically with 4 live operational impact cards -->
+        </div>
+      </div>
+    </section>
+    </div>
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="app-footer">
+    <div class="container footer-inner">
+      <span>RailETA • Real-Time Dynamic Train Forecast</span>
+      <span>Covering 11,113 Indian Railways Trains & 8,990 Stations</span>
+    </div>
+  </footer>
+
+  <!-- Interactive Station AI Calculation Modal -->
+  <div class="modal-backdrop" id="station-math-modal" onclick="if(event.target===this)closeStationMathModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div class="modal-badge" id="modal-stn-badge">STOP #4</div>
+          <h3 class="modal-stn-name" id="modal-stn-title">Dhanbad Junction (DHN)</h3>
+          <p class="modal-stn-sub" id="modal-stn-sub">259 km from origin • East Central Railway (ECR) • Junction Hub</p>
+        </div>
+        <button class="modal-close-btn" id="btn-close-modal" onclick="closeStationMathModal()" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Live Calculation Telemetry Ticker -->
+        <div class="modal-live-calc-ticker" id="modal-live-calc-ticker">
+          <span class="live-pulse-dot"></span>
+          <span id="modal-ticker-text">🔴 LIVE 1 Hz REAL-TIME RECALCULATION ACTIVE</span>
+        </div>
+
+        <!-- 1. Live Forecast & Timetable Comparison -->
+        <div class="modal-metrics-grid">
+          <div class="modal-metric-box">
+            <span class="m-label">Scheduled Time</span>
+            <span class="m-val" id="modal-sched-time">11:45 AM</span>
+            <span class="m-sub" id="modal-dwell-time">Halt Dwell: 5 mins</span>
+          </div>
+          <div class="modal-metric-box highlight">
+            <span class="m-label">AI Dynamic Expected ETA (P50)</span>
+            <span class="m-val text-primary" id="modal-pred-eta">11:52 AM</span>
+            <span class="m-sub" id="modal-eta-window">Window: 11:48 AM – 12:04 PM</span>
+          </div>
+          <div class="modal-metric-box">
+            <span class="m-label">Predicted Delay</span>
+            <span class="m-val text-delay" id="modal-pred-delay">+2.0 mins</span>
+            <span class="m-sub" id="modal-status-text">🟢 Running On Time</span>
+          </div>
+        </div>
+
+        <!-- 2. Step-by-Step AI Mathematical Calculation Breakdown -->
+        <div class="modal-calc-section">
+          <h4 class="calc-section-title">🧮 How the AI Calculated This Station's ETA</h4>
+          <div class="calc-steps-list">
+            <div class="calc-step-row">
+              <span class="step-num">1</span>
+              <div class="step-content">
+                <strong>Track Distance & Speed Demand:</strong>
+                <p id="modal-step1-text">Distance: 48.2 km from previous station • Scheduled speed demand: 82.5 km/h.</p>
+              </div>
+            </div>
+
+            <div class="calc-step-row">
+              <span class="step-num">2</span>
+              <div class="step-content">
+                <strong>LightGBM Multi-Quantile Model (&Delta;d):</strong>
+                <p id="modal-step2-text">Model evaluated 19 features (junction switches, night run, train priority) &rarr; Predicted section delay residual: +1.8 min.</p>
+              </div>
+            </div>
+
+            <div class="calc-step-row">
+              <span class="step-num">3</span>
+              <div class="step-content">
+                <strong>Timetable Slack Buffer Absorption (R_slack):</strong>
+                <p id="modal-step3-text">0.0 min absorbed (Delay is within normal schedule buffer).</p>
+              </div>
+            </div>
+
+            <div class="calc-step-row">
+              <span class="step-num">4</span>
+              <div class="step-content">
+                <strong>Historical Station Prior:</strong>
+                <p id="modal-step4-text">Historical delay at this station: 16.4 mins • 68% Right-Time reliability.</p>
+              </div>
+            </div>
+
+            <div class="calc-step-row highlight">
+              <span class="step-num">&Sigma;</span>
+              <div class="step-content">
+                <strong>Final Dynamic Recalibration Formula:</strong>
+                <code id="modal-formula-text">T_arr = T_dep(Prev) + T_sched(48m) + &Delta;d(+1.8m) - R_slack(0m) = 11:52 AM</code>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-outline-sm" id="btn-modal-view-map">🗺️ View Station on Map</button>
+        <button class="btn-primary-sm" id="btn-modal-done" onclick="closeStationMathModal()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <!-- Main JavaScript Application -->
+  <script src="app.js?v=26.0"></script>
+</body>
+</html>
