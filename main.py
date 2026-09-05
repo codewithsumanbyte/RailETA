@@ -46,29 +46,76 @@ if FRONTEND_DIR.exists():
     if (FRONTEND_DIR / "assets").exists():
         app.mount("/assets", StaticFiles(directory="frontend/assets"), name="assets")
 
+@app.get("/favicon.ico", include_in_schema=False)
+async def serve_favicon():
+    return FileResponse("frontend/assets/favicon.ico")
+
+@app.get("/favicon.png", include_in_schema=False)
+async def serve_favicon_png():
+    return FileResponse("frontend/assets/favicon.png")
+
 @app.get("/", include_in_schema=False)
-async def serve_root():
-    """Serves the pure white minimalist RailETA Single Page Application"""
-    return FileResponse("frontend/index.html")
+@app.get("/gateway", include_in_schema=False)
+@app.get("/gateway.html", include_in_schema=False)
+async def serve_root_gateway():
+    """Serves the RailETA Multi-Stakeholder Gateway Landing Page"""
+    return FileResponse("frontend/gateway.html")
+
+NO_CACHE_HEADERS = {
+    "Cache-Control": "no-cache, no-store, must-revalidate",
+    "Pragma": "no-cache",
+    "Expires": "0"
+}
+
+@app.get("/passenger", include_in_schema=False)
+@app.get("/passenger.html", include_in_schema=False)
+@app.get("/tracker", include_in_schema=False)
+@app.get("/index.html", include_in_schema=False)
+async def serve_passenger_portal():
+    """Serves the Passenger Transit & AI ETA Tracking Portal"""
+    return FileResponse("frontend/index.html", headers=NO_CACHE_HEADERS)
+
+@app.get("/station-master", include_in_schema=False)
+@app.get("/station_master", include_in_schema=False)
+@app.get("/station_master.html", include_in_schema=False)
+@app.get("/station-master.html", include_in_schema=False)
+async def serve_station_master_portal():
+    """Serves the Station Master Operations Radar (Loco Pilot CMS & Pit Turnaround)"""
+    return FileResponse("frontend/station_master.html", headers=NO_CACHE_HEADERS)
+
+@app.get("/station_master.js", include_in_schema=False)
+async def serve_station_master_js():
+    return FileResponse("frontend/station_master.js", headers=NO_CACHE_HEADERS)
+
+@app.get("/rides-partner", include_in_schema=False)
+@app.get("/rides_partner.html", include_in_schema=False)
+@app.get("/rides-partner.html", include_in_schema=False)
+async def serve_rides_partner_portal():
+    """Serves the Uber & Mobility Rides Smart Dispatch Hub"""
+    return FileResponse("frontend/rides_partner.html", headers=NO_CACHE_HEADERS)
+
+@app.get("/rides_partner.js", include_in_schema=False)
+async def serve_rides_partner_js():
+    return FileResponse("frontend/rides_partner.js", headers=NO_CACHE_HEADERS)
 
 @app.get("/style.css", include_in_schema=False)
 async def serve_css():
-    return FileResponse("frontend/style.css")
+    return FileResponse("frontend/style.css", headers=NO_CACHE_HEADERS)
 
 @app.get("/app.js", include_in_schema=False)
 async def serve_js():
-    return FileResponse("frontend/app.js")
+    return FileResponse("frontend/app.js", headers=NO_CACHE_HEADERS)
 
 @app.get("/presentation", include_in_schema=False)
 @app.get("/presentation.html", include_in_schema=False)
 async def serve_presentation():
-    return FileResponse("frontend/presentation.html")
+    return FileResponse("frontend/presentation.html", headers=NO_CACHE_HEADERS)
 
 @app.get("/master-guide", include_in_schema=False)
 @app.get("/master_guide.html", include_in_schema=False)
 @app.get("/guide", include_in_schema=False)
 async def serve_master_guide():
-    return FileResponse("frontend/master_guide.html")
+    return FileResponse("frontend/master_guide.html", headers=NO_CACHE_HEADERS)
 
 @app.get("/RailETA_Comprehensive_Architecture_and_ML_System.pptx", include_in_schema=False)
 async def download_pptx():

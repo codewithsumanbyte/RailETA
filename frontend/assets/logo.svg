@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1d4ed8"/>
+      <stop offset="100%" stop-color="#0f294a"/>
+    </linearGradient>
+    <linearGradient id="saffronGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+    <linearGradient id="glassGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#1e40af" stop-opacity="0.75"/>
+    </linearGradient>
+    <filter id="dropShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#0f294a" flood-opacity="0.2"/>
+    </filter>
+  </defs>
+
+  <!-- Modern Rounded Squircle Frame -->
+  <rect x="18" y="18" width="164" height="164" rx="42" fill="url(#bgGrad)" filter="url(#dropShadow)"/>
+
+  <!-- High-Speed Dual Track Foundation -->
+  <path d="M50 150 L150 150" stroke="#475569" stroke-width="4" stroke-linecap="round" opacity="0.6"/>
+  <path d="M36 163 L164 163" stroke="#94a3b8" stroke-width="4.5" stroke-linecap="round" opacity="0.9"/>
+  <!-- Track Sleepers -->
+  <line x1="62" y1="150" x2="54" y2="163" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+  <line x1="87" y1="150" x2="84" y2="163" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+  <line x1="113" y1="150" x2="116" y2="163" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+  <line x1="138" y1="150" x2="146" y2="163" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+
+  <!-- Aerodynamic Vande Bharat Train Body -->
+  <!-- Pure Crisp White Aerodynamic Nose Shell -->
+  <path d="M100 38 C72 38 60 62 58 98 L58 132 C58 142 66 146 74 146 L126 146 C134 146 142 142 142 132 L142 98 C140 62 128 38 100 38 Z" fill="#ffffff"/>
+
+  <!-- Aerodynamic Cockpit Windshield -->
+  <path d="M100 48 C82 48 73 63 71 85 L129 85 C127 63 118 48 100 48 Z" fill="url(#glassGrad)"/>
+  <path d="M100 52 C87 52 79 63 77 78 L123 78 C121 63 113 52 100 52 Z" fill="#0f172a" opacity="0.85"/>
+
+  <!-- Distinctive Indian Saffron High-Speed Stripe -->
+  <path d="M58 100 L142 100 L142 109 L58 109 Z" fill="url(#saffronGrad)"/>
+
+  <!-- Navy Cowcatcher / Lower Apron -->
+  <path d="M72 128 C72 128 84 137 100 137 C116 137 128 128 128 128 L126 143 L74 143 Z" fill="#0f294a"/>
+  <line x1="88" y1="132" x2="88" y2="141" stroke="#94a3b8" stroke-width="2"/>
+  <line x1="100" y1="133" x2="100" y2="142" stroke="#94a3b8" stroke-width="2"/>
+  <line x1="112" y1="132" x2="112" y2="141" stroke="#94a3b8" stroke-width="2"/>
+
+  <!-- Twin LED Projector Headlights -->
+  <circle cx="73" cy="120" r="5.5" fill="#38bdf8"/>
+  <circle cx="73" cy="120" r="2.8" fill="#ffffff"/>
+  <circle cx="127" cy="120" r="5.5" fill="#38bdf8"/>
+  <circle cx="127" cy="120" r="2.8" fill="#ffffff"/>
+
+  <!-- Top High-Speed Strobe Beacon -->
+  <circle cx="100" cy="44" r="3.5" fill="#f59e0b"/>
+  <circle cx="100" cy="44" r="1.8" fill="#ffffff"/>
+</svg>

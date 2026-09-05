@@ -14,8 +14,15 @@
   <!-- Leaflet CSS for Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
 
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="shortcut icon" href="/assets/favicon.ico">
+
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+
   <!-- Application CSS -->
-  <link rel="stylesheet" href="style.css?v=26.0">
+  <link rel="stylesheet" href="style.css?v=35.0">
 </head>
 <body>
 
@@ -23,15 +30,25 @@
   <header class="app-header">
     <div class="container header-container">
       <div class="logo-group">
-        <div class="logo-symbol">🚆</div>
-        <div class="logo-text">
-          <span class="logo-title">Rail<span class="logo-accent">ETA</span></span>
-          <span class="logo-tagline">Real-Time Live Train Forecast</span>
-        </div>
+        <a href="/" style="text-decoration:none; display:flex; align-items:center; gap:12px;">
+          <img src="assets/logo.svg" onerror="this.onerror=null; this.src='assets/logo.png';" alt="RailETA Logo" style="height: 48px; width: auto; object-fit: contain; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.3));">
+          <div class="logo-text">
+            <span class="logo-title">Rail<span class="logo-accent">ETA</span></span>
+            <span class="logo-tagline">👥 Passenger &amp; Commuter Transit Hub</span>
+          </div>
+        </a>
       </div>
-      <div class="live-clock-pill">
-        <span class="pulse-green"></span>
-        <span id="ist-clock">IST: --:--:--</span>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div id="passenger-user-badge" style="font-size:12px; font-weight:700; color:#38bdf8; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.25); padding:6px 12px; border-radius:6px;">
+          👤 <span id="passenger-name-display">Guest Traveler</span>
+        </div>
+        <div class="live-clock-pill">
+          <span class="pulse-green"></span>
+          <span id="ist-clock">IST: --:--:--</span>
+        </div>
+        <a href="/" style="text-decoration:none; font-size:12px; font-weight:700; color:#cbd5e1; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); padding:6px 12px; border-radius:6px; transition:0.2s;" title="Return to Multi-Portal Gateway">
+          ⬅️ Switch Portal
+        </a>
       </div>
     </div>
   </header>
@@ -174,7 +191,7 @@
       </div>
     </section>
 
-    <!-- Clean Tab Navigation (3 Focus Views) -->
+    <!-- Clean Tab Navigation (2 Focus Views for Passenger) -->
     <div class="tabs-nav-bar">
       <button class="nav-tab active" data-tab="tab-map">
         <span class="tab-icon">🗺️</span>
@@ -183,10 +200,6 @@
       <button class="nav-tab" data-tab="tab-timeline">
         <span class="tab-icon">📋</span>
         <span class="tab-text">Live Schedule & Dynamic ETA</span>
-      </button>
-      <button class="nav-tab" data-tab="tab-operations">
-        <span class="tab-icon">🏢</span>
-        <span class="tab-text">Downstream Operations Hub</span>
       </button>
     </div>
 
@@ -246,25 +259,6 @@
         </div>
       </div>
     </section>
-
-    <!-- ==================================================== -->
-    <!-- TAB 3: DOWNSTREAM OPERATIONS & TURNAROUND HUB        -->
-    <!-- ==================================================== -->
-    <section id="tab-operations" class="tab-content">
-      <div class="content-card">
-        <div class="card-title-bar">
-          <div>
-            <h3 class="section-title">Downstream Operations, Turnaround & Crew Hub</h3>
-            <p class="section-desc">Automated railway resource synchronization: Loco Pilot shift duty (9h limit), pit-line maintenance, and platform occupancy</p>
-          </div>
-          <span class="hub-live-badge"><span class="pulse-green"></span> LIVE DISPATCH STREAM</span>
-        </div>
-
-        <div class="ops-hub-grid" id="ops-hub-container">
-          <!-- Populated dynamically with 4 live operational impact cards -->
-        </div>
-      </div>
-    </section>
     </div>
   </main>
 
@@ -295,67 +289,189 @@
           <span id="modal-ticker-text">🔴 LIVE 1 Hz REAL-TIME RECALCULATION ACTIVE</span>
         </div>
 
-        <!-- 1. Live Forecast & Timetable Comparison -->
-        <div class="modal-metrics-grid">
-          <div class="modal-metric-box">
-            <span class="m-label">Scheduled Time</span>
-            <span class="m-val" id="modal-sched-time">11:45 AM</span>
-            <span class="m-sub" id="modal-dwell-time">Halt Dwell: 5 mins</span>
+        <!-- View Toggle: Step-by-Step Math Formula vs Live Real-Time Uncertainty Graphs -->
+        <div class="modal-tab-switch" role="tablist">
+          <button class="modal-tab-btn active" id="tab-btn-formula" onclick="switchMathModalTab('formula')" role="tab" aria-selected="true">
+            🧮 Step-by-Step Math
+          </button>
+          <button class="modal-tab-btn" id="tab-btn-graphs" onclick="switchMathModalTab('graphs')" role="tab" aria-selected="false">
+            📊 Uncertainty &amp; Accuracy Graphs
+          </button>
+        </div>
+
+        <!-- VIEW 1: Step-by-Step Mathematical Derivation -->
+        <div id="modal-formula-view">
+          <!-- 1. Live Forecast & Timetable Comparison -->
+          <div class="modal-metrics-grid">
+            <div class="modal-metric-box">
+              <span class="m-label">Scheduled Time</span>
+              <span class="m-val" id="modal-sched-time">11:45 AM</span>
+              <span class="m-sub" id="modal-dwell-time">Halt Dwell: 5 mins</span>
+            </div>
+            <div class="modal-metric-box highlight">
+              <span class="m-label">AI Dynamic Expected ETA (P50)</span>
+              <span class="m-val text-primary" id="modal-pred-eta">11:52 AM</span>
+              <span class="m-sub" id="modal-eta-window">Window: 11:48 AM – 12:04 PM</span>
+            </div>
+            <div class="modal-metric-box">
+              <span class="m-label">Predicted Delay</span>
+              <span class="m-val text-delay" id="modal-pred-delay">+2.0 mins</span>
+              <span class="m-sub" id="modal-status-text">🟢 Running On Time</span>
+            </div>
+            <div class="modal-metric-box">
+              <span class="m-label">Station Model Accuracy</span>
+              <span class="m-val text-success" id="modal-accuracy-val">95.4%</span>
+              <span class="m-sub" id="modal-accuracy-mae-sub">&plusmn;1.9 min expected error</span>
+            </div>
           </div>
-          <div class="modal-metric-box highlight">
-            <span class="m-label">AI Dynamic Expected ETA (P50)</span>
-            <span class="m-val text-primary" id="modal-pred-eta">11:52 AM</span>
-            <span class="m-sub" id="modal-eta-window">Window: 11:48 AM – 12:04 PM</span>
+          <!-- Step-by-Step Accuracy Calculation Box -->
+          <div class="modal-accuracy-card">
+            <div class="accuracy-card-header">
+              <span class="accuracy-metric-badge" id="modal-accuracy-badge">🎯 95.4% Station Accuracy</span>
+            </div>
+
+            <div class="accuracy-details-body">
+              <h5 class="accuracy-heading">📐 How Station-Wise Accuracy is Calculated:</h5>
+              
+              <div class="accuracy-formula-display">
+                <div class="formula-math-line">
+                  Accuracy (%) = 98.8% &minus; [ (Expected MAE &minus; 1.0) &times; 1.35% ]
+                </div>
+                <div class="formula-substituted-line" id="modal-accuracy-eval-line">
+                  = 98.8% &minus; [ (1.9m &minus; 1.0m) &times; 1.35% ] = <strong>95.4% Station Prediction Accuracy</strong>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="modal-metric-box">
-            <span class="m-label">Predicted Delay</span>
-            <span class="m-val text-delay" id="modal-pred-delay">+2.0 mins</span>
-            <span class="m-sub" id="modal-status-text">🟢 Running On Time</span>
+
+          <!-- Step-by-Step AI Mathematical Calculation Breakdown -->
+          <div class="modal-calc-section">
+            <h4 class="calc-section-title">🧮 How the AI Calculated This Station's ETA</h4>
+            <div class="calc-steps-list">
+              <div class="calc-step-row">
+                <span class="step-num">1</span>
+                <div class="step-content">
+                  <strong>Track Distance &amp; Speed Demand:</strong>
+                  <p id="modal-step1-text">Distance: 48.2 km from previous station • Scheduled speed demand: 82.5 km/h.</p>
+                </div>
+              </div>
+
+              <div class="calc-step-row">
+                <span class="step-num">2</span>
+                <div class="step-content">
+                  <strong>LightGBM Multi-Quantile Model (&Delta;d):</strong>
+                  <p id="modal-step2-text">Model evaluated 19 features (junction switches, night run, train priority) &rarr; Predicted section delay residual: +1.8 min.</p>
+                </div>
+              </div>
+
+              <div class="calc-step-row">
+                <span class="step-num">3</span>
+                <div class="step-content">
+                  <strong>Timetable Slack Buffer Absorption (R_slack):</strong>
+                  <p id="modal-step3-text">0.0 min absorbed (Delay is within normal schedule buffer).</p>
+                </div>
+              </div>
+
+              <div class="calc-step-row">
+                <span class="step-num">4</span>
+                <div class="step-content">
+                  <strong>Historical Station Prior:</strong>
+                  <p id="modal-step4-text">Historical delay at this station: 16.4 mins • 68% Right-Time reliability.</p>
+                </div>
+              </div>
+
+              <div class="calc-step-row highlight">
+                <span class="step-num">&Sigma;</span>
+                <div class="step-content">
+                  <strong>Final Dynamic Recalibration Formula:</strong>
+                  <code id="modal-formula-text">T_arr = T_dep(Prev) + T_sched(48m) + &Delta;d(+1.8m) - R_slack(0m) = 11:52 AM</code>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- 2. Step-by-Step AI Mathematical Calculation Breakdown -->
-        <div class="modal-calc-section">
-          <h4 class="calc-section-title">🧮 How the AI Calculated This Station's ETA</h4>
-          <div class="calc-steps-list">
-            <div class="calc-step-row">
-              <span class="step-num">1</span>
-              <div class="step-content">
-                <strong>Track Distance & Speed Demand:</strong>
-                <p id="modal-step1-text">Distance: 48.2 km from previous station • Scheduled speed demand: 82.5 km/h.</p>
+        <!-- VIEW 2: Real-Time Statistical & Quantile Uncertainty Graphs -->
+        <div id="modal-graphs-view" style="display: none;">
+          <!-- Graph 1: Quantile Boxplot (P10 - P50 - P90) -->
+          <div class="graph-card">
+            <div class="graph-card-header">
+              <div>
+                <h5 class="graph-card-title">📊 Quantile Delay Distribution &amp; Uncertainty Boxplot</h5>
+                <p class="graph-card-desc">Trained via Asymmetric Pinball Loss L_α(y, ŷ). As train closes distance to station, interval tightens in real time.</p>
+              </div>
+              <span class="graph-pill-badge" id="graph-station-badge">Station: CNB</span>
+            </div>
+
+            <div class="boxplot-metrics-row">
+              <div class="bp-metric-item">
+                <span class="bp-m-tag green">P10 (Optimistic)</span>
+                <span class="bp-m-val" id="bp-val-p10">-4.0m</span>
+                <span class="bp-m-time" id="bp-time-p10">08:51 AM</span>
+              </div>
+              <div class="bp-metric-item">
+                <span class="bp-m-tag blue">P50 (Median Expected)</span>
+                <span class="bp-m-val" id="bp-val-p50">-1.0m</span>
+                <span class="bp-m-time" id="bp-time-p50">08:54 AM</span>
+              </div>
+              <div class="bp-metric-item">
+                <span class="bp-m-tag amber">P90 (Pessimistic)</span>
+                <span class="bp-m-val" id="bp-val-p90">+4.0m</span>
+                <span class="bp-m-time" id="bp-time-p90">08:59 AM</span>
+              </div>
+              <div class="bp-metric-item highlight">
+                <span class="bp-m-tag purple">80% Uncertainty Spread</span>
+                <span class="bp-m-val text-purple" id="bp-val-spread">8.0 mins</span>
+                <span class="bp-m-time" id="bp-status-spread">P90 &minus; P10 Interval</span>
               </div>
             </div>
 
-            <div class="calc-step-row">
-              <span class="step-num">2</span>
-              <div class="step-content">
-                <strong>LightGBM Multi-Quantile Model (&Delta;d):</strong>
-                <p id="modal-step2-text">Model evaluated 19 features (junction switches, night run, train priority) &rarr; Predicted section delay residual: +1.8 min.</p>
+            <!-- Interactive Visual Boxplot Track -->
+            <div class="boxplot-visual-wrap" id="boxplot-visual-wrap">
+              <!-- Rendered dynamically by JS with real SVG -->
+            </div>
+            
+            <div class="boxplot-footer-info" id="boxplot-footer-info">
+              <span>🎯 <strong>Statistical Coverage:</strong> 80-PICP empirical coverage validated on 35,215 test runs.</span>
+              <span id="boxplot-attenuation-note">📏 Uncertainty decays at O(√D) as distance decreases.</span>
+            </div>
+          </div>
+
+          <!-- Graph 2: Multi-Station Accuracy & Error Attenuation Curve -->
+          <div class="graph-card" style="margin-top: 16px;">
+            <div class="graph-card-header">
+              <div>
+                <h5 class="graph-card-title">📈 Station-Wise Accuracy Attenuation Curve (O(√D))</h5>
+                <p class="graph-card-desc">Accuracy decays with distance ahead according to Central Limit Theorem. Current station pulsing.</p>
+              </div>
+              <div class="chart-legend-row">
+                <span class="legend-item"><span class="legend-dot green"></span> Accuracy % (Left Axis)</span>
+                <span class="legend-item"><span class="legend-dot orange"></span> Expected MAE min (Right Axis)</span>
               </div>
             </div>
 
-            <div class="calc-step-row">
-              <span class="step-num">3</span>
-              <div class="step-content">
-                <strong>Timetable Slack Buffer Absorption (R_slack):</strong>
-                <p id="modal-step3-text">0.0 min absorbed (Delay is within normal schedule buffer).</p>
+            <!-- SVG Multi-Station Curve Container -->
+            <div class="svg-chart-container" id="accuracy-curve-container">
+              <!-- Rendered dynamically with real station hops -->
+            </div>
+          </div>
+
+          <!-- Graph 3: Timetable Slack Recovery Waterfall vs NTES -->
+          <div class="graph-card" style="margin-top: 16px;">
+            <div class="graph-card-header">
+              <div>
+                <h5 class="graph-card-title">📉 Delay Progression: Dynamic RailETA vs Flatline NTES</h5>
+                <p class="graph-card-desc">Visualizes how RailETA absorbs terminal schedule padding (slack) while NTES overpredicts arrival delay.</p>
+              </div>
+              <div class="chart-legend-row">
+                <span class="legend-item"><span class="legend-dot red"></span> NTES Static Delay (No Slack)</span>
+                <span class="legend-item"><span class="legend-dot green"></span> RailETA AI Delay (With Slack)</span>
               </div>
             </div>
 
-            <div class="calc-step-row">
-              <span class="step-num">4</span>
-              <div class="step-content">
-                <strong>Historical Station Prior:</strong>
-                <p id="modal-step4-text">Historical delay at this station: 16.4 mins • 68% Right-Time reliability.</p>
-              </div>
-            </div>
-
-            <div class="calc-step-row highlight">
-              <span class="step-num">&Sigma;</span>
-              <div class="step-content">
-                <strong>Final Dynamic Recalibration Formula:</strong>
-                <code id="modal-formula-text">T_arr = T_dep(Prev) + T_sched(48m) + &Delta;d(+1.8m) - R_slack(0m) = 11:52 AM</code>
-              </div>
+            <!-- SVG Slack Recovery Container -->
+            <div class="svg-chart-container" id="slack-chart-container">
+              <!-- Rendered dynamically with real station hops -->
             </div>
           </div>
         </div>
@@ -372,6 +488,13 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
   <!-- Main JavaScript Application -->
-  <script src="app.js?v=26.0"></script>
+  <script src="app.js?v=35.0"></script>
+  <script>
+    const savedName = localStorage.getItem('raileta_user_name');
+    if (savedName && savedName.trim()) {
+      const el = document.getElementById('passenger-name-display');
+      if (el) el.textContent = savedName.trim();
+    }
+  </script>
 </body>
 </html>

@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RailETA — Indian Railways AI-Powered Operating System &amp; Dynamic Transit Hub</title>
+  <meta name="description" content="RailETA Multi-Stakeholder Gateway: Dedicated portals for Passengers, Station Masters, and Rides Partners (Uber/Ola) with real-time AI dynamic train arrival forecasting.">
+  
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="shortcut icon" href="/assets/favicon.ico">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800;900&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary-navy: #0f294a;
+      --railway-blue: #1d4ed8;
+      --railway-blue-hover: #1e40af;
+      --saffron: #f97316;
+      --saffron-dark: #ea580c;
+      --green-success: #059669;
+      --bg-light: #f8fafc;
+      --bg-white: #ffffff;
+      --card-border: #e2e8f0;
+      --card-border-hover: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --font-heading: 'Plus Jakarta Sans', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-light);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* Main Container */
+    .gateway-wrapper {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 20px 80px;
+    }
+
+    /* Navbar */
+    .gateway-navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 0 20px;
+      border-bottom: 1px solid var(--card-border);
+      background: transparent;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      text-decoration: none;
+    }
+
+    .brand-logo-img {
+      height: 54px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 8px rgba(15, 41, 74, 0.12));
+      transition: transform 0.25s ease;
+    }
+
+    .brand-group:hover .brand-logo-img {
+      transform: scale(1.04);
+    }
+
+    .brand-text h1 {
+      font-family: var(--font-heading);
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--primary-navy);
+      letter-spacing: -0.5px;
+      line-height: 1.1;
+    }
+
+    .brand-text h1 span {
+      color: var(--railway-blue);
+    }
+
+    .brand-text p {
+      font-size: 12px;
+      color: var(--text-dim);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Hero Section with Vande Bharat Background */
+    .hero-banner {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      margin: 28px 0 44px;
+      background-image: url('/assets/vande_bharat_hero.jpg');
+      background-size: cover;
+      background-position: center center;
+      border: 1px solid var(--card-border);
+      box-shadow: 0 10px 30px rgba(15, 41, 74, 0.08);
+      min-height: 360px;
+      display: flex;
+      align-items: center;
+    }
+
+    /* Crisp Light Overlay for Pristine Readability */
+    .hero-overlay {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.97) 0%, rgba(255, 255, 255, 0.90) 55%, rgba(255, 255, 255, 0.45) 100%);
+      z-index: 1;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      padding: 48px 44px;
+      max-width: 700px;
+    }
+
+    .hero-headline {
+      font-family: var(--font-heading);
+      font-size: 40px;
+      font-weight: 900;
+      color: var(--primary-navy);
+      line-height: 1.15;
+      letter-spacing: -0.8px;
+      margin-bottom: 14px;
+    }
+
+    .hero-subheadline {
+      font-size: 15.5px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    /* Key Metrics Badge Bar */
+    .hero-metrics-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 14px 20px;
+      backdrop-filter: blur(8px);
+    }
+
+    .metric-item {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .metric-number {
+      font-family: var(--font-heading);
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--primary-navy);
+    }
+
+    .metric-caption {
+      font-size: 12px;
+      color: var(--text-dim);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    /* Portal Selection Header */
+    .portal-section-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .portal-section-header h2 {
+      font-family: var(--font-heading);
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--primary-navy);
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+    }
+
+    .portal-section-header p {
+      font-size: 14.5px;
+      color: var(--text-muted);
+    }
+
+    /* 3 Clean White Stakeholder Cards */
+    .portal-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 26px;
+      margin-bottom: 48px;
+    }
+
+    .stakeholder-card {
+      background: var(--bg-white);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 32px 28px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 16px rgba(15, 41, 74, 0.04);
+      transition: all 0.25s ease;
+      position: relative;
+    }
+
+    .stakeholder-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 14px 32px rgba(15, 41, 74, 0.1);
+      border-color: var(--card-accent);
+    }
+
+    .card-passenger { --card-accent: #1d4ed8; }
+    .card-stationmaster { --card-accent: #ea580c; }
+    .card-rides { --card-accent: #059669; }
+
+    .card-badge-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .card-icon-box {
+      font-size: 28px;
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-role-pill {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      background: #f1f5f9;
+      color: var(--text-muted);
+      border: 1px solid var(--card-border);
+    }
+
+    .card-title {
+      font-family: var(--font-heading);
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--primary-navy);
+      margin-bottom: 6px;
+    }
+
+    .card-subtitle {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--card-accent);
+      margin-bottom: 14px;
+    }
+
+    .card-description {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.65;
+      margin-bottom: 28px;
+      flex-grow: 1;
+    }
+
+    /* REDESIGNED BUTTONS: Premium, Sleek, Clean */
+    .card-action-btn {
+      width: 100%;
+      padding: 14px 22px;
+      border-radius: 12px;
+      font-family: var(--font-heading);
+      font-size: 15px;
+      font-weight: 800;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .btn-arrow {
+      font-size: 18px;
+      transition: transform 0.2s ease;
+    }
+
+    .card-action-btn:hover .btn-arrow {
+      transform: translateX(5px);
+    }
+
+    .btn-passenger {
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      box-shadow: 0 4px 14px rgba(29, 78, 216, 0.25);
+    }
+    .btn-passenger:hover {
+      background: linear-gradient(135deg, #1e40af, #1d4ed8);
+      box-shadow: 0 6px 20px rgba(29, 78, 216, 0.35);
+      transform: translateY(-2px);
+    }
+
+    .btn-stationmaster {
+      background: linear-gradient(135deg, #ea580c, #f97316);
+      box-shadow: 0 4px 14px rgba(234, 88, 12, 0.25);
+    }
+    .btn-stationmaster:hover {
+      background: linear-gradient(135deg, #c2410c, #ea580c);
+      box-shadow: 0 6px 20px rgba(234, 88, 12, 0.35);
+      transform: translateY(-2px);
+    }
+
+    .btn-rides {
+      background: linear-gradient(135deg, #059669, #10b981);
+      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.25);
+    }
+    .btn-rides:hover {
+      background: linear-gradient(135deg, #047857, #059669);
+      box-shadow: 0 6px 20px rgba(5, 150, 105, 0.35);
+      transform: translateY(-2px);
+    }
+
+    /* Details Section: Why Existing Systems Fail */
+    .white-details-section {
+      background: var(--bg-white);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 38px 34px;
+      margin-bottom: 48px;
+      box-shadow: 0 4px 16px rgba(15, 41, 74, 0.03);
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 34px;
+      align-items: center;
+    }
+
+    .details-left h3 {
+      font-family: var(--font-heading);
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary-navy);
+      margin-bottom: 12px;
+    }
+
+    .details-left p {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.7;
+      margin-bottom: 20px;
+    }
+
+    .tech-pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tech-pill {
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+      background: #f1f5f9;
+      border: 1px solid var(--card-border);
+      color: var(--primary-navy);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .details-right {
+      background: #f8fafc;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .compare-box {
+      margin-bottom: 16px;
+    }
+    .compare-box:last-child { margin-bottom: 0; }
+
+    .compare-title-bad {
+      font-size: 12px;
+      font-weight: 800;
+      color: #dc2626;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .compare-title-good {
+      font-size: 12px;
+      font-weight: 800;
+      color: #059669;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .compare-desc {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* MODAL FOR ROLE-BASED LOGIN */
+    .login-modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+    }
+
+    .login-modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .login-modal-card {
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 34px 30px;
+      max-width: 480px;
+      width: 90%;
+      box-shadow: 0 24px 48px rgba(15, 41, 74, 0.18);
+      transform: translateY(15px);
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .login-modal-overlay.active .login-modal-card {
+      transform: translateY(0);
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .modal-title {
+      font-family: var(--font-heading);
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--primary-navy);
+    }
+
+    .modal-close-btn {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      font-size: 22px;
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px;
+    }
+
+    .modal-desc {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary-navy);
+      margin-bottom: 6px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 11px 14px;
+      background: #f8fafc;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: 14px;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .form-input:focus {
+      border-color: var(--railway-blue);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.1);
+    }
+
+    .modal-submit-btn {
+      width: 100%;
+      padding: 13px 20px;
+      border-radius: 10px;
+      font-family: var(--font-heading);
+      font-size: 15px;
+      font-weight: 800;
+      border: none;
+      cursor: pointer;
+      color: #ffffff;
+      margin-top: 10px;
+      transition: all 0.2s;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Footer */
+    .gateway-footer {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-dim);
+      padding-top: 24px;
+      border-top: 1px solid var(--card-border);
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .portal-cards-grid { grid-template-columns: 1fr; }
+      .details-grid { grid-template-columns: 1fr; }
+      .hero-headline { font-size: 30px; }
+      .hero-banner { min-height: auto; }
+      .hero-overlay { background: rgba(255, 255, 255, 0.95); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="gateway-wrapper">
+
+    <!-- Navbar with Official Logo -->
+    <header class="gateway-navbar">
+      <a href="/" class="brand-group">
+        <img src="assets/logo.svg" onerror="this.onerror=null; this.src='assets/logo.png';" alt="RailETA Logo" class="brand-logo-img">
+        <div class="brand-text">
+          <h1>Rail<span>ETA</span></h1>
+          <p>Dynamic Railway Operating System</p>
+        </div>
+      </a>
+    </header>
+
+    <!-- Hero Section with Vande Bharat Background -->
+    <section class="hero-banner">
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <h2 class="hero-headline">One Unified AI Engine.<br>Three Specialized Stakeholder Portals.</h2>
+        <p class="hero-subheadline">
+          Static apps like NTES blindly add fixed delays to every station. RailETA's <strong>Multi-Quantile LightGBM AI</strong> absorbs timetable slack buffers, accurately forecasting train arrivals for passengers, station masters, and cab aggregators across 11,113 trains.
+        </p>
+
+        <!-- Live Metrics Bar -->
+        <div class="hero-metrics-bar">
+          <div class="metric-item">
+            <span class="metric-number">11,113</span>
+            <span class="metric-caption">Trains</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-number">8,990</span>
+            <span class="metric-caption">Stations</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-number">&lt;35ms</span>
+            <span class="metric-caption">Inference</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-number">P10–P90</span>
+            <span class="metric-caption">Bounds</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 Portals Header -->
+    <section class="portal-section-header">
+      <h2>Select Your Dedicated Stakeholder Portal</h2>
+      <p>Choose your role below to log in and access your tailored operational tools.</p>
+    </section>
+
+    <!-- 3 Clean Stakeholder Cards with Role-Based Login Buttons -->
+    <section class="portal-cards-grid">
+
+      <!-- CARD 1: PASSENGER PORTAL -->
+      <div class="stakeholder-card card-passenger">
+        <div class="card-badge-top">
+          <div class="card-icon-box" style="color: #1d4ed8;">👥</div>
+          <span class="card-role-pill" style="color: #1d4ed8; background: #eff6ff; border-color: #bfdbfe;">Passengers &amp; Commuters</span>
+        </div>
+        <h3 class="card-title">Passenger Portal</h3>
+        <div class="card-subtitle">Live GPS Track Gliding &amp; Dynamic Arrival Forecast</div>
+        <p class="card-description">
+          For daily travelers and commuters. Search any train across Indian Railways, watch real-time track movement with smooth physical gliding, view live station arrival countdowns, and see dynamic arrival times that factor timetable slack absorption.
+        </p>
+
+        <button class="card-action-btn btn-passenger" onclick="openLoginModal('passenger')">
+          <span>Login as Passenger</span>
+          <span class="btn-arrow">➔</span>
+        </button>
+      </div>
+
+      <!-- CARD 2: STATION MASTER PORTAL -->
+      <div class="stakeholder-card card-stationmaster">
+        <div class="card-badge-top">
+          <div class="card-icon-box" style="color: #ea580c;">🚉</div>
+          <span class="card-role-pill" style="color: #ea580c; background: #fff7ed; border-color: #fed7aa;">Station Masters Only</span>
+        </div>
+        <h3 class="card-title">Station Master Portal</h3>
+        <div class="card-subtitle">Command Radar, Loco Pilot CMS &amp; Pit Turnaround</div>
+        <p class="card-description">
+          Operational command center for Station Masters across 8,990 stations. Track incoming and departing trains in the next 30 minutes, enforce the statutory 9-hour CMS continuous duty limit on loco pilots, assign relief drivers, and prevent platform occupancy conflicts.
+        </p>
+
+        <button class="card-action-btn btn-stationmaster" onclick="openLoginModal('stationmaster')">
+          <span>Station Master Login</span>
+          <span class="btn-arrow">➔</span>
+        </button>
+      </div>
+
+      <!-- CARD 3: RIDES & MOBILITY PARTNER PORTAL -->
+      <div class="stakeholder-card card-rides">
+        <div class="card-badge-top">
+          <div class="card-icon-box" style="color: #059669;">🚖</div>
+          <span class="card-role-pill" style="color: #059669; background: #ecfdf5; border-color: #a7f3d0;">Uber / Ola / Fleets</span>
+        </div>
+        <h3 class="card-title">Rides &amp; Mobility Hub</h3>
+        <div class="card-subtitle">Smart Station Gate Cab Pickup Dispatch Window</div>
+        <p class="card-description">
+          For Uber, Ola, Rapido, and cab fleet operators. Eliminates costly station parking wait times by calculating the exact minute drivers should arrive at station pickup gates based on dynamic train arrivals plus passenger debarkation walking buffers.
+        </p>
+
+        <button class="card-action-btn btn-rides" onclick="openLoginModal('rides')">
+          <span>Mobility Partner Login</span>
+          <span class="btn-arrow">➔</span>
+        </button>
+      </div>
+
+    </section>
+
+    <!-- Details Section: Why Existing Systems Fail -->
+    <section class="white-details-section">
+      <div class="details-grid">
+        <div class="details-left">
+          <h3>Why Legacy Railway Tracking Fails</h3>
+          <p>
+            When a train is delayed by 30 minutes at Surat, legacy apps (NTES, Google Maps) blindly add <strong>+30 minutes</strong> to every upcoming stop all the way to Delhi (1,200 km away).
+            <br><br>
+            They fail to recognize that Indian Railways timetables include intentional <strong>recovery slack buffers (30–60 minutes)</strong> before major division terminals. RailETA's multi-quantile machine learning dynamically models speed acceleration, junction congestion, and timetable slack absorption.
+          </p>
+          <div class="tech-pill-list">
+            <span class="tech-pill">LightGBM Regressor</span>
+            <span class="tech-pill">Quantile Loss (P10/P50/P90)</span>
+            <span class="tech-pill">Slack Recovery Equation</span>
+            <span class="tech-pill">11,113 SQLite Real Timetables</span>
+            <span class="tech-pill">OpenRailwayMap GIS</span>
+          </div>
+        </div>
+
+        <div class="details-right">
+          <div class="compare-box">
+            <div class="compare-title-bad">❌ The Static Legacy Flaw</div>
+            <div class="compare-desc">
+              Linear extrapolation: <code>Sched Time + Current Delay</code> assumes delay never recovers across the remaining 2,000 km run.
+            </div>
+          </div>
+          <div class="compare-box">
+            <div class="compare-title-good">✅ The RailETA Dynamic AI Fix</div>
+            <div class="compare-desc">
+              Calculates non-linear delay absorption across high-speed mainline sections and terminal buffer stretches.
+            </div>
+          </div>
+          <div class="compare-box">
+            <div class="compare-title-good">✅ Enterprise Impact</div>
+            <div class="compare-desc">
+              Station Masters assign relief loco pilots before 9-hour CMS legal breaches; Uber/Ola drivers avoid costly parking fees.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="gateway-footer">
+      RailETA • Dynamic Railway Operating System &amp; Predictive Inflow Platform
+    </footer>
+
+  </div>
+
+  <!-- ROLE-BASED LOGIN MODAL (OPENS ON BUTTON CLICK) -->
+  <div id="login-modal-overlay" class="login-modal-overlay" onclick="closeLoginModal(event)">
+    <div class="login-modal-card" onclick="event.stopPropagation()">
+      <div class="modal-top">
+        <div id="modal-role-title" class="modal-title">Portal Login</div>
+        <button class="modal-close-btn" onclick="closeLoginModal(null)">✕</button>
+      </div>
+      <p id="modal-role-desc" class="modal-desc">Please enter your details to proceed.</p>
+
+      <form id="role-login-form" onsubmit="handleRoleLogin(event)">
+        <!-- Dynamic Form Fields rendered via JavaScript based on role -->
+        <div id="dynamic-form-fields"></div>
+
+        <button type="submit" id="modal-submit-btn" class="modal-submit-btn btn-passenger">
+          Continue to Portal ➔
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let activeLoginRole = 'passenger';
+
+    const loginSchemas = {
+      passenger: {
+        title: '👥 Passenger & Commuter Login',
+        desc: 'Sign in to access live GPS track gliding, dynamic arrival forecasts, and station countdowns.',
+        btnClass: 'btn-passenger',
+        btnText: 'Continue to Passenger Portal ➔',
+        targetUrl: '/passenger',
+        fields: [
+          { id: 'u_name', label: 'Full Name', type: 'text', placeholder: 'e.g. Rahul Sharma', defaultVal: 'Rahul Sharma' },
+          { id: 'u_contact', label: 'Email or Phone Number', type: 'text', placeholder: 'e.g. rahul@gmail.com or 9876543210', defaultVal: 'rahul@gmail.com' },
+          { id: 'u_location', label: 'Current City / Location', type: 'text', placeholder: 'e.g. New Delhi, Mumbai, Bengaluru', defaultVal: 'New Delhi' }
+        ]
+      },
+      stationmaster: {
+        title: '🚉 Station Master Operational Login',
+        desc: 'Official operational command login for Indian Railways Station Masters & Yard Dispatchers.',
+        btnClass: 'btn-stationmaster',
+        btnText: 'Enter Station Master Radar ➔',
+        targetUrl: '/station-master',
+        fields: [
+          { id: 'sm_name', label: 'Station Master Name', type: 'text', placeholder: 'e.g. R. K. Meena', defaultVal: 'R. K. Meena' },
+          { id: 'sm_id', label: 'Staff / Employee ID', type: 'text', placeholder: 'e.g. SM-NDLS-4029', defaultVal: 'SM-NDLS-4029' },
+          { id: 'sm_station', label: 'Station Code (NDLS, HWH, BVI, CNB, BPL)', type: 'text', placeholder: 'e.g. NDLS, HWH, BVI', defaultVal: 'NDLS' }
+        ]
+      },
+      rides: {
+        title: '🚖 Mobility & Fleet Partner Login',
+        desc: 'Sign in to calculate optimal passenger exit dispatch windows and eliminate station parking fees.',
+        btnClass: 'btn-rides',
+        btnText: 'Launch Mobility Dispatch Hub ➔',
+        targetUrl: '/rides-partner',
+        fields: [
+          { id: 'r_name', label: 'Fleet Manager / Driver Name', type: 'text', placeholder: 'e.g. Vikram Singh', defaultVal: 'Vikram Singh' },
+          { id: 'r_company', label: 'Company / Provider', type: 'text', placeholder: 'e.g. Uber, Ola, Rapido, City Cabs', defaultVal: 'Uber Fleet' },
+          { id: 'r_location', label: 'Operating City / Location', type: 'text', placeholder: 'e.g. Delhi NCR, Mumbai', defaultVal: 'Delhi NCR' },
+          { id: 'r_station_covered', label: 'Station Covered / Operating Hub', type: 'text', placeholder: 'e.g. NDLS, BVI, HWH', defaultVal: 'NDLS' }
+        ]
+      }
+    };
+
+    function openLoginModal(role) {
+      activeLoginRole = role;
+      const schema = loginSchemas[role];
+
+      document.getElementById('modal-role-title').textContent = schema.title;
+      document.getElementById('modal-role-desc').textContent = schema.desc;
+
+      const container = document.getElementById('dynamic-form-fields');
+      container.innerHTML = schema.fields.map(f => `
+        <div class="form-group">
+          <label class="form-label" for="${f.id}">${f.label}</label>
+          <input type="${f.type}" id="${f.id}" class="form-input" placeholder="${f.placeholder}" value="${f.defaultVal}" required>
+        </div>
+      `).join('');
+
+      const btn = document.getElementById('modal-submit-btn');
+      btn.className = `modal-submit-btn ${schema.btnClass}`;
+      btn.textContent = schema.btnText;
+
+      document.getElementById('login-modal-overlay').classList.add('active');
+    }
+
+    function closeLoginModal(e) {
+      if (e && e.target && e.target.id !== 'login-modal-overlay') return;
+      document.getElementById('login-modal-overlay').classList.remove('active');
+    }
+
+    function handleRoleLogin(e) {
+      e.preventDefault();
+      const schema = loginSchemas[activeLoginRole];
+
+      if (activeLoginRole === 'passenger') {
+        const name = document.getElementById('u_name').value.trim();
+        const contact = document.getElementById('u_contact').value.trim();
+        const loc = document.getElementById('u_location').value.trim();
+
+        localStorage.setItem('raileta_role', 'passenger');
+        localStorage.setItem('raileta_user_name', name);
+        localStorage.setItem('raileta_user_contact', contact);
+        localStorage.setItem('raileta_user_location', loc);
+
+      } else if (activeLoginRole === 'stationmaster') {
+        const smName = document.getElementById('sm_name').value.trim();
+        const smId = document.getElementById('sm_id').value.trim();
+        const stn = document.getElementById('sm_station').value.trim().toUpperCase();
+
+        localStorage.setItem('raileta_role', 'stationmaster');
+        localStorage.setItem('raileta_user_name', smName);
+        localStorage.setItem('raileta_user_id', smId);
+        localStorage.setItem('raileta_station_or_hub', stn);
+
+      } else if (activeLoginRole === 'rides') {
+        const rName = document.getElementById('r_name').value.trim();
+        const rCompany = document.getElementById('r_company').value.trim();
+        const rLoc = document.getElementById('r_location').value.trim();
+        const rStn = document.getElementById('r_station_covered').value.trim().toUpperCase();
+
+        localStorage.setItem('raileta_role', 'rides');
+        localStorage.setItem('raileta_user_name', rName);
+        localStorage.setItem('raileta_company', rCompany);
+        localStorage.setItem('raileta_user_location', rLoc);
+        localStorage.setItem('raileta_station_or_hub', rStn);
+      }
+
+      window.location.href = schema.targetUrl;
+    }
+  </script>
+
+</body>
+</html>

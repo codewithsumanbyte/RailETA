@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RailETA — Station Master Command Radar (30-Min Real-Time Dispatch)</title>
+  <meta name="description" content="Dedicated Indian Railways Station Master Operations Portal: Real-time 30-minute incoming and departing train schedules, CMS 9-hour loco pilot duty monitoring, pit turnaround dispatch, and platform conflict prevention.">
+
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="shortcut icon" href="/assets/favicon.ico">
+
+  <!-- High-Performance Local Leaflet Assets -->
+  <link rel="stylesheet" href="/assets/leaflet/leaflet.css" />
+  <script src="/assets/leaflet/leaflet.js"></script>
+  <script>
+    // Fallback if local asset fails for any reason
+    if (typeof L === 'undefined') {
+      document.write('<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>');
+      document.write('<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"><\/script>');
+    }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary-navy: #0f294a;
+      --railway-blue: #1d4ed8;
+      --railway-blue-hover: #1e40af;
+      --saffron: #f97316;
+      --saffron-dark: #ea580c;
+      --green-success: #059669;
+      --red-alert: #dc2626;
+      --amber-warn: #d97706;
+      --bg-light: #f8fafc;
+      --bg-white: #ffffff;
+      --card-border: #e2e8f0;
+      --card-border-hover: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --font-heading: 'Plus Jakarta Sans', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-light);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .sm-wrapper {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 0 20px 80px;
+    }
+
+    /* Header */
+    .sm-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 0 20px;
+      border-bottom: 1px solid var(--card-border);
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .sm-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+    }
+
+    .brand-logo-img {
+      height: 52px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 3px 8px rgba(15, 41, 74, 0.16));
+      transition: transform 0.2s ease;
+    }
+
+    .sm-brand:hover .brand-logo-img {
+      transform: scale(1.04);
+    }
+
+    .sm-brand-text h1 {
+      font-family: var(--font-heading);
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary-navy);
+      line-height: 1.2;
+    }
+
+    .sm-brand-text p {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .sm-nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .staff-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      border-radius: 9999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary-navy);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .btn-back-gateway {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .btn-back-gateway:hover {
+      background: #f1f5f9;
+      color: var(--primary-navy);
+    }
+
+    /* Vande Bharat Hero Banner with Light Overlay */
+    .station-hero-banner {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      margin: 20px 0 32px;
+      background-image: url('/assets/vande_bharat_hero.jpg');
+      background-size: cover;
+      background-position: center;
+      border: 1px solid var(--card-border);
+      box-shadow: 0 6px 20px rgba(15, 41, 74, 0.05);
+    }
+
+    .station-hero-overlay {
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.97) 0%, rgba(255, 255, 255, 0.92) 60%, rgba(255, 255, 255, 0.65) 100%);
+      padding: 32px 36px;
+    }
+
+    .station-hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .station-title-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .stn-code-badge {
+      font-family: var(--font-mono);
+      font-size: 26px;
+      font-weight: 900;
+      background: var(--saffron-dark);
+      color: #ffffff;
+      padding: 6px 16px;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(234, 88, 12, 0.25);
+    }
+
+    .stn-name-heading {
+      font-family: var(--font-heading);
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary-navy);
+    }
+
+    .stn-meta-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Station Switcher & Window Filter */
+    .station-controls-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .quick-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .quick-pill {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .quick-pill:hover, .quick-pill.active {
+      background: var(--saffron-dark);
+      color: #ffffff;
+      border-color: var(--saffron-dark);
+    }
+
+    .time-window-selector {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 4px;
+    }
+
+    .time-pill-btn {
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text-muted);
+      transition: all 0.2s;
+    }
+
+    .time-pill-btn.active {
+      background: var(--railway-blue);
+      color: #ffffff;
+    }
+
+    /* Operational Metrics Bar */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .metric-box {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      backdrop-filter: blur(8px);
+    }
+
+    .metric-caption {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-dim);
+    }
+
+    .metric-number {
+      font-family: var(--font-heading);
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--primary-navy);
+      margin-top: 4px;
+    }
+
+    .metric-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* SECTION CONTAINERS (INCOMING & DEPARTING) */
+    .schedule-section-card {
+      background: var(--bg-white);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 36px;
+      box-shadow: 0 4px 16px rgba(15, 41, 74, 0.03);
+    }
+
+    .section-header-bar {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+    }
+
+    .section-title-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-icon-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .badge-incoming { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .badge-departing { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+
+    .section-title-box h2 {
+      font-family: var(--font-heading);
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary-navy);
+    }
+
+    .section-title-box p {
+      font-size: 12.5px;
+      color: var(--text-dim);
+    }
+
+    .live-clock-tag {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary-navy);
+      background: #ffffff;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--card-border);
+    }
+
+    /* Clean Table Styling */
+    .train-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    .train-table th {
+      background: #f8fafc;
+      padding: 12px 18px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .train-table td {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--card-border);
+      color: var(--text-main);
+      vertical-align: middle;
+    }
+
+    .train-table tr:hover {
+      background: #f8fafc;
+    }
+
+    .t-badge-clickable {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--railway-blue);
+      cursor: pointer;
+      text-decoration: underline;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .t-badge-clickable:hover {
+      color: var(--railway-blue-hover);
+    }
+
+    .delay-pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .pill-ontime { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+    .pill-warn { background: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
+    .pill-danger { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+
+    /* Action Buttons in Table */
+    .btn-action-crew {
+      padding: 6px 12px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #ea580c;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-action-crew:hover {
+      background: #ea580c;
+      color: #ffffff;
+    }
+
+    .btn-action-pit {
+      padding: 6px 12px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-action-pit:hover {
+      background: #1d4ed8;
+      color: #ffffff;
+    }
+
+    /* Modal Styling */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 28px;
+      max-width: 540px;
+      width: 90%;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-family: var(--font-heading);
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--primary-navy);
+    }
+
+    .modal-close-btn {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .info-kv-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 9px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 13px;
+    }
+
+    .info-k { color: var(--text-muted); }
+    .info-v { font-weight: 700; color: var(--primary-navy); }
+
+    .modal-confirm-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      font-family: var(--font-heading);
+      font-size: 14px;
+      font-weight: 800;
+      border: none;
+      cursor: pointer;
+      margin-top: 20px;
+      color: #ffffff;
+      transition: all 0.2s;
+    }
+
+    /* Strict Station Session Lock Box */
+    .station-session-lock-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffffff;
+      border: 1.5px solid #fed7aa;
+      border-radius: 10px;
+      padding: 7px 14px;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(234, 88, 12, 0.08);
+    }
+
+    .btn-switch-stn {
+      padding: 5px 12px;
+      background: #fff7ed;
+      border: 1px solid #fdba74;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--saffron-dark);
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-switch-stn:hover {
+      background: var(--saffron-dark);
+      color: #ffffff;
+    }
+
+    /* Available Loco Pilots Roster List */
+    .pilot-roster-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 14px 0;
+      max-height: 250px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .pilot-roster-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: #f8fafc;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      transition: all 0.2s;
+    }
+
+    .pilot-roster-card:hover {
+      border-color: #1d4ed8;
+      background: #eff6ff;
+    }
+
+    .btn-appoint-pilot {
+      padding: 6px 12px;
+      background: #059669;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-appoint-pilot:hover {
+      background: #047857;
+      transform: scale(1.03);
+    }
+
+    /* Inspection Modal View Switcher Tabs */
+    .inspect-view-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .inspect-tab-btn {
+      padding: 7px 16px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1px solid var(--card-border);
+      background: #ffffff;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .inspect-tab-btn.active {
+      background: #1d4ed8;
+      color: #ffffff;
+      border-color: #1d4ed8;
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+    }
+
+    #sm-leaflet-map {
+      height: 380px;
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.06);
+    }
+
+    #sm-map-loader {
+      height: 380px;
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: #f8fafc;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.97); opacity: 0.92; }
+      50% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(0.97); opacity: 0.92; }
+    }
+
+    .sm-train-leaflet-icon {
+      background: transparent !important;
+      border: none !important;
+    }
+
+    @media (max-width: 960px) {
+      .metrics-grid { grid-template-columns: 1fr 1fr; }
+      .station-hero-top { flex-direction: column; align-items: flex-start; }
+      .train-table { display: block; overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sm-wrapper">
+
+    <!-- Header -->
+    <header class="sm-header">
+      <a href="/" class="sm-brand">
+        <img src="assets/logo.svg" onerror="this.onerror=null; this.src='assets/logo.png';" alt="RailETA Logo" class="brand-logo-img">
+        <div class="sm-brand-text">
+          <h1>Station Master <span>Command Radar</span></h1>
+          <p>Real-Time Dynamic 30-Minute Dispatch &amp; Yard Operations</p>
+        </div>
+      </a>
+
+      <div class="sm-nav-actions">
+        <div class="staff-badge">
+          👨‍✈️ <span id="sm-name-display">Station Master (Staff ID: SM-NDLS-4029)</span>
+        </div>
+        <a href="/" class="btn-back-gateway">
+          ⬅️ Switch Portal
+        </a>
+      </div>
+    </header>
+
+    <!-- Station Hero Banner with Vande Bharat Background -->
+    <section class="station-hero-banner">
+      <div class="station-hero-overlay">
+        <div class="station-hero-top">
+          <div class="station-title-group">
+            <div id="stn-code-box" class="stn-code-badge">NDLS</div>
+            <div>
+              <h2 id="stn-name-heading" class="stn-name-heading">New Delhi Junction [NDLS]</h2>
+              <p id="stn-coords-text" class="stn-meta-desc">Northern Railway (NR) • 16 Active Platforms • GPS: 28.6139° N, 77.2090° E</p>
+            </div>
+          </div>
+
+          <div class="station-controls-box">
+            <!-- Time Window Filter Pill (Defaults to 30 Minutes as requested) -->
+            <div class="time-window-selector">
+              <span style="font-size: 11px; font-weight: 700; color: var(--text-dim); margin-right: 4px;">WINDOW:</span>
+              <button id="filter-btn-30" class="time-pill-btn active" onclick="setOperationalWindow(30)">⚡ Next 30 Minutes</button>
+              <button id="filter-btn-60" class="time-pill-btn" onclick="setOperationalWindow(60)">Next 60 Min</button>
+              <button id="filter-btn-120" class="time-pill-btn" onclick="setOperationalWindow(120)">Next 2 Hours</button>
+              <button id="filter-btn-all" class="time-pill-btn" onclick="setOperationalWindow(9999)">All Runs</button>
+            </div>
+
+            <!-- Authorized Locked Station Radar Indicator (Strict Station Scoping) -->
+            <div id="station-locked-container" class="station-session-lock-box">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="font-size: 15px;">🔒</span>
+                <div>
+                  <div style="font-size: 10px; font-weight: 800; color: var(--saffron-dark); text-transform: uppercase; letter-spacing: 0.5px;">AUTHORIZED STATION RADAR</div>
+                  <div id="station-locked-label" style="font-size: 12.5px; font-weight: 800; color: var(--primary-navy);">--</div>
+                </div>
+              </div>
+              <button class="btn-switch-stn" onclick="logoutStationSession()" title="Switch station or logout session">
+                🔄 Switch Station
+              </button>
+            </div>
+
+            <!-- Fallback station picker only if no station is locked -->
+            <div id="quick-station-pills" class="quick-pills" style="display: none;">
+              <span class="quick-pill active" onclick="loadStationRadar('NDLS')">NDLS (16 PF)</span>
+              <span class="quick-pill" onclick="loadStationRadar('HWH')">HWH (23 PF)</span>
+              <span class="quick-pill" onclick="loadStationRadar('BVI')">BVI (10 PF)</span>
+              <span class="quick-pill" onclick="loadStationRadar('CNB')">CNB (10 PF)</span>
+              <span class="quick-pill" onclick="loadStationRadar('BPL')">BPL (6 PF)</span>
+              <span class="quick-pill" onclick="loadStationRadar('PUNE')">PUNE (6 PF)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Operational Metrics Bar -->
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <div class="metric-caption">Incoming Next 30m</div>
+            <div id="metric-incoming-count" class="metric-number" style="color: #1d4ed8;">--</div>
+            <div class="metric-sub">Trains arriving within active window</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-caption">Departing Next 30m</div>
+            <div id="metric-departing-count" class="metric-number" style="color: #059669;">--</div>
+            <div class="metric-sub">Trains cleared for platform exit</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-caption">Loco Pilot CMS Alerts</div>
+            <div id="metric-crew-alert-count" class="metric-number" style="color: #dc2626;">0</div>
+            <div class="metric-sub">9-Hour legal duty limits approaching</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-caption">Active Station Platforms</div>
+            <div id="metric-platforms-count" class="metric-number" style="color: #ea580c;">--</div>
+            <div class="metric-sub">Official researched platform loops</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: INCOMING TRAINS (NEXT 30 MINUTES) -->
+    <section class="schedule-section-card">
+      <div class="section-header-bar">
+        <div class="section-title-box">
+          <div class="section-icon-badge badge-incoming">📥</div>
+          <div>
+            <h2 id="incoming-section-header">1. Incoming Trains (Next 30 Minutes)</h2>
+            <p>Real-time monitored trains arriving at our station platforms with live dynamic ETAs and relief alerts</p>
+          </div>
+        </div>
+        <div class="live-clock-tag">
+          <span style="color:#10b981;">● LIVE AUTO-UPDATE</span> • <span id="clock-incoming">--:--:--</span>
+        </div>
+      </div>
+
+      <table class="train-table">
+        <thead>
+          <tr>
+            <th>Train Number &amp; Name</th>
+            <th>Origin Station</th>
+            <th>Scheduled Arr</th>
+            <th>Dynamic AI Expected Arrival</th>
+            <th>Live Countdown</th>
+            <th>Loco Pilot Duty (CMS 9h Rule)</th>
+            <th>Pit Cleaning Action</th>
+            <th>Platform (Conflict Lock)</th>
+          </tr>
+        </thead>
+        <tbody id="incoming-trains-tbody">
+          <tr>
+            <td colspan="8" style="text-align: center; padding: 36px; color: var(--text-muted);">
+              ⏳ Syncing real incoming arrivals from railway database...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SECTION 2: DEPARTING TRAINS (NEXT 30 MINUTES) -->
+    <section class="schedule-section-card">
+      <div class="section-header-bar">
+        <div class="section-title-box">
+          <div class="section-icon-badge badge-departing">📤</div>
+          <div>
+            <h2 id="departing-section-header">2. Departing Trains (Next 30 Minutes)</h2>
+            <p>Trains preparing to depart from our station platforms with departure clearance and track routes</p>
+          </div>
+        </div>
+        <div class="live-clock-tag">
+          <span style="color:#059669;">● LINE CLEARANCE ACTIVE</span> • <span id="clock-departing">--:--:--</span>
+        </div>
+      </div>
+
+      <table class="train-table">
+        <thead>
+          <tr>
+            <th>Train Number &amp; Name</th>
+            <th>Destination Station</th>
+            <th>Scheduled Dep</th>
+            <th>Dynamic AI Expected Departure</th>
+            <th>Departure Countdown</th>
+            <th>Signaling Route Clearance</th>
+            <th>Platform (Conflict Lock)</th>
+          </tr>
+        </thead>
+        <tbody id="departing-trains-tbody">
+          <tr>
+            <td colspan="7" style="text-align: center; padding: 36px; color: var(--text-muted);">
+              ⏳ Syncing real departing schedules from railway database...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+  </div>
+
+  <!-- MODAL 1: APPOINT RELIEF LOCO PILOT (CMS 9-HOUR RULE) -->
+  <div id="crew-modal" class="modal-overlay" onclick="closeCrewModal(event)">
+    <div class="modal-card" style="max-width: 580px;" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title">👨‍✈️ Appoint Relief Loco Pilot (CMS 9h Limit)</div>
+        <button class="modal-close-btn" onclick="closeCrewModal(null)">✕</button>
+      </div>
+
+      <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;">
+        Indian Railways Crew Management System (CMS) mandates relief when loco duty approaches <strong>9 hours</strong>. Select and appoint an available pilot from the station running room below:
+      </div>
+
+      <div style="background: #f8fafc; border: 1px solid var(--card-border); border-radius: 8px; padding: 10px 14px; margin-bottom: 14px;">
+        <div class="info-kv-row" style="padding: 4px 0;">
+          <span class="info-k">Target Train</span>
+          <span id="crew-modal-train" class="info-v">--</span>
+        </div>
+        <div class="info-kv-row" style="padding: 4px 0;">
+          <span class="info-k">Current Driving Duty</span>
+          <span id="crew-modal-duty" class="info-v" style="color: #dc2626;">--</span>
+        </div>
+        <div class="info-kv-row" style="padding: 4px 0; border-bottom: none;">
+          <span class="info-k">Berthing Platform</span>
+          <span id="crew-modal-platform" class="info-v">--</span>
+        </div>
+      </div>
+
+      <div style="font-size: 12px; font-weight: 800; color: var(--primary-navy); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">
+        📋 Available Rested Loco Pilots at Station Crew Lobby:
+      </div>
+
+      <!-- Real Roster of Available Pilots at this Station -->
+      <div id="available-pilots-list" class="pilot-roster-list">
+        <!-- Dynamically populated per station -->
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px;">
+        <button class="btn-back-gateway" onclick="closeCrewModal(null)">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: DISPATCH PIT-LINE CLEANING SQUAD (DYNAMIC REAL-TIME DATA) -->
+  <div id="pit-modal" class="modal-overlay" onclick="closePitModal(event)">
+    <div class="modal-card" style="max-width: 580px;" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title">🧹 Pit-Line Rake Maintenance &amp; Turnaround</div>
+        <button class="modal-close-btn" onclick="closePitModal(null)">✕</button>
+      </div>
+
+      <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;">
+        Real-time rake turnaround maintenance based on dynamic arrival and departure schedule:
+      </div>
+
+      <div class="info-kv-row">
+        <span class="info-k">Train &amp; Rake</span>
+        <span id="pit-modal-train" class="info-v">--</span>
+      </div>
+      <div class="info-kv-row">
+        <span class="info-k">Rake Composition</span>
+        <span id="pit-modal-composition" class="info-v" style="color: #1d4ed8;">24-Coach LHB Rake with Bio-Vacuum Toilets</span>
+      </div>
+      <div class="info-kv-row">
+        <span class="info-k">Coaching Depot / Yard</span>
+        <span id="pit-modal-yard" class="info-v">Tikiapara Coaching Yard &amp; Santragachi Complex</span>
+      </div>
+      <div class="info-kv-row">
+        <span class="info-k">Available Turnaround Window</span>
+        <span id="pit-modal-buffer" class="info-v" style="color: #059669;">--</span>
+      </div>
+      <div class="info-kv-row">
+        <span class="info-k">Target Pit Bay</span>
+        <select id="pit-bay-select" style="padding: 4px 8px; font-size: 12px; font-weight: 700; color: var(--primary-navy); border: 1px solid var(--card-border); border-radius: 6px;">
+          <option value="Pit Bay #1">Pit Bay #1 (Under-Gear Examination &amp; Air-Brake Rigging)</option>
+          <option value="Pit Bay #2">Pit Bay #2 (Overhead Hydrant &amp; Bio-Toilet Jet Evacuation)</option>
+          <option value="ACWP Line">ACWP Line (Automatic Coach Washing Plant - 12m Fast Cycle)</option>
+          <option value="Sick Line">Sick Line #3 (Carriage &amp; Wagon Defect Rectification)</option>
+        </select>
+      </div>
+      <div class="info-kv-row">
+        <span class="info-k">Lead C&amp;W Supervisor</span>
+        <span id="pit-modal-supervisor" class="info-v">JE/C&amp;W P. K. Ghosh (Emp ID: CW-HWH-781)</span>
+      </div>
+      <div class="info-kv-row">
+        <span class="info-k">Watering Hydrant Status</span>
+        <span class="info-v" style="color: #059669;">● Synchronized (4.8 kg/cm² Pressure Active)</span>
+      </div>
+
+      <button id="pit-confirm-btn" class="modal-confirm-btn" style="background: #1d4ed8;" onclick="confirmPitCleaning()">
+        Dispatch Maintenance Squad to Selected Pit Bay ➔
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 3: LIVE TRAIN TRACKING & ROUTE INSPECTION (CLICK ON ANY TRAIN NUMBER) -->
+  <div id="train-inspect-modal" class="modal-overlay" onclick="closeTrainInspectModal(event)">
+    <div class="modal-card" style="max-width: 860px; max-height: 90vh; display: flex; flex-direction: column;" onclick="event.stopPropagation()">
+      <div class="modal-header" style="border-bottom: 1px solid var(--card-border); padding-bottom: 12px;">
+        <div>
+          <div id="inspect-train-title" class="modal-title">Train Details &amp; Live Tracking</div>
+          <div id="inspect-train-route" style="font-size: 12.5px; color: var(--text-muted); margin-top: 4px;">Loading real route telemetry...</div>
+        </div>
+        <button class="modal-close-btn" onclick="closeTrainInspectModal(null)">✕</button>
+      </div>
+
+      <!-- Live Telemetry Card Summary -->
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 14px 0 10px; background: #f8fafc; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--card-border);">
+        <div>
+          <div style="font-size: 11px; color: var(--text-dim); text-transform: uppercase;">Current Section / Station</div>
+          <div id="inspect-curr-loc" style="font-size: 13.5px; font-weight: 800; color: var(--primary-navy);">--</div>
+        </div>
+        <div>
+          <div style="font-size: 11px; color: var(--text-dim); text-transform: uppercase;">Live Train Speed</div>
+          <div id="inspect-speed" style="font-size: 13.5px; font-weight: 800; color: #059669;">-- km/h</div>
+        </div>
+        <div>
+          <div style="font-size: 11px; color: var(--text-dim); text-transform: uppercase;">Arrival at Our Station</div>
+          <div id="inspect-our-eta" style="font-size: 13.5px; font-weight: 800; color: #1d4ed8;">--</div>
+        </div>
+        <div>
+          <div style="font-size: 11px; color: var(--text-dim); text-transform: uppercase;">P10 – P90 Uncertainty</div>
+          <div id="inspect-window" style="font-size: 13.5px; font-weight: 800; color: #d97706;">--</div>
+        </div>
+      </div>
+
+      <!-- View Switcher Tabs: Table vs Embedded Live GPS Map -->
+      <div class="inspect-view-tabs">
+        <button id="tab-btn-table" class="inspect-tab-btn active" onclick="toggleInspectView('table')">
+          📋 Route Stops Timetable
+        </button>
+        <button id="tab-btn-map" class="inspect-tab-btn" onclick="toggleInspectView('map')">
+          🗺️ Live GPS Track Map
+        </button>
+      </div>
+
+      <!-- View 1: Scrollable Route Timeline Table -->
+      <div id="inspect-timeline-view" style="flex-grow: 1; overflow-y: auto; border: 1px solid var(--card-border); border-radius: 8px; margin-bottom: 12px; max-height: 380px;">
+        <table class="train-table" style="font-size: 12.5px;">
+          <thead>
+            <tr style="position: sticky; top: 0; background: #f1f5f9; z-index: 2;">
+              <th style="padding: 8px 12px;">Seq</th>
+              <th style="padding: 8px 12px;">Station</th>
+              <th style="padding: 8px 12px;">Scheduled</th>
+              <th style="padding: 8px 12px;">Dynamic AI ETA</th>
+              <th style="padding: 8px 12px;">Distance</th>
+              <th style="padding: 8px 12px;">Delay / Status</th>
+            </tr>
+          </thead>
+          <tbody id="inspect-timeline-tbody">
+            <tr>
+              <td colspan="6" style="text-align:center; padding: 24px; color: var(--text-muted);">
+                ⏳ Fetching full live schedule from AI engine...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- View 2: Interactive Embedded Leaflet GPS Map in same page -->
+      <div id="inspect-map-view" style="display: none; flex-grow: 1; margin-bottom: 12px; position: relative;">
+        <div id="sm-map-loader">
+          <div style="width: 38px; height: 38px; border: 3px solid #cbd5e1; border-top-color: #1d4ed8; border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 12px;"></div>
+          <div style="font-weight: 700; color: #0f294a; font-size: 14px;">Plotting Live Satellite GPS Track...</div>
+          <div style="font-size: 12px; color: #64748b; margin-top: 4px;">Loading real-time GIS train telemetry and route stops</div>
+        </div>
+        <div id="sm-leaflet-map" style="height: 380px; width: 100%; border-radius: 10px; border: 1px solid var(--card-border);"></div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid var(--card-border); flex-wrap: wrap; gap: 10px;">
+        <div style="font-size: 11.5px; color: var(--text-dim);">
+          Real Indian Railways timetable database &amp; LightGBM inference
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <button id="inspect-open-tracker-btn" class="btn-action-pit" onclick="toggleInspectView('map')" style="padding: 8px 14px; cursor: pointer; border: none;">
+            🗺️ Live GPS Track Map
+          </button>
+          <a id="inspect-passenger-tab-btn" href="/passenger" target="_blank" class="btn-back-gateway" style="text-decoration: none; padding: 7px 12px; font-size: 11.5px;">
+            🌐 Open Full Passenger Page ➔
+          </a>
+          <button class="btn-back-gateway" onclick="closeTrainInspectModal(null)">
+            Close
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="/station_master.js"></script>
+
+</body>
+</html>

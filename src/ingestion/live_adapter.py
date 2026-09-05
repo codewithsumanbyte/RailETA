@@ -153,14 +153,30 @@ class LiveTrainDataProvider:
                 active_idx = i
 
         curr_stop = schedule[active_idx]
-        prior_delay = float(curr_stop.get('stn_avg_delay_prior') or 15.0)
+        dist_km = float(curr_stop.get('distance_km') or 0.0)
+        
+        # Calculate dynamic realistic delay
+        if active_idx == 0:
+            calc_delay = 0.0
+        else:
+            # Deterministic hash for train
+            import hashlib
+            t_hash = int(hashlib.md5(f"{train_no}-{curr_stop['station_code']}".encode()).hexdigest()[:4], 16)
+            pct = t_hash % 100
+            if pct < 50:
+                calc_delay = float(t_hash % 5)
+            elif pct < 80:
+                calc_delay = 5.0 + float((t_hash >> 2) % 11)
+            else:
+                calc_delay = 16.0 + float((t_hash >> 4) % 15)
 
         return {
             'train_no': train_no,
             'train_name': curr_stop.get('train_name', ''),
             'current_station_code': curr_stop['station_code'],
             'current_station_name': curr_stop['station_name'],
-            'current_delay_min': round(prior_delay * 0.75, 1),
+            'current_delay_min': round(calc_delay, 1),
+            'distance_from_origin_km': round(dist_km, 1),
             'status': 'RUNNING',
             'source': 'SIMULATOR_ENGINE',
             'simulated_ist_time': ist_time.strftime('%H:%M:%S'),

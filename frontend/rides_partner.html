@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RailETA — Uber &amp; Mobility Rides Smart Dispatch Hub</title>
+  <meta name="description" content="Dedicated Fleet & Driver Partner Portal: Eliminate station parking wait times. Calculate optimal cab dispatch windows using real AI train arrival predictions and passenger deboarding buffers.">
+
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="shortcut icon" href="/assets/favicon.ico">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary-navy: #0f294a;
+      --green-uber: #059669;
+      --green-uber-hover: #047857;
+      --railway-blue: #1d4ed8;
+      --saffron: #f97316;
+      --bg-light: #f8fafc;
+      --bg-white: #ffffff;
+      --card-border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --font-heading: 'Plus Jakarta Sans', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-light);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .rides-wrapper {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 0 20px 80px;
+    }
+
+    /* Header */
+    .rides-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 0 20px;
+      border-bottom: 1px solid var(--card-border);
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .rides-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+    }
+
+    .brand-logo-img {
+      height: 52px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 3px 8px rgba(15, 41, 74, 0.16));
+      transition: transform 0.2s ease;
+    }
+
+    .rides-brand:hover .brand-logo-img {
+      transform: scale(1.04);
+    }
+
+    .rides-brand-text h1 {
+      font-family: var(--font-heading);
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary-navy);
+      line-height: 1.2;
+    }
+
+    .rides-brand-text p {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .partner-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      border-radius: 9999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary-navy);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .btn-back-gateway {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .btn-back-gateway:hover {
+      background: #f1f5f9;
+      color: var(--primary-navy);
+    }
+
+    /* Vande Bharat Hero Banner with Light Overlay */
+    .station-hero-banner {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      margin: 20px 0 28px;
+      background-image: url('/assets/vande_bharat_hero.jpg');
+      background-size: cover;
+      background-position: center;
+      border: 1px solid var(--card-border);
+      box-shadow: 0 6px 20px rgba(15, 41, 74, 0.05);
+    }
+
+    .station-hero-overlay {
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.97) 0%, rgba(255, 255, 255, 0.92) 60%, rgba(255, 255, 255, 0.7) 100%);
+      padding: 30px 36px;
+    }
+
+    .station-hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .station-title-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .stn-code-badge {
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 900;
+      background: var(--green-uber);
+      color: #ffffff;
+      padding: 6px 14px;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(5, 150, 105, 0.25);
+    }
+
+    .stn-name-heading {
+      font-family: var(--font-heading);
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--primary-navy);
+    }
+
+    .quick-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .quick-pill {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .quick-pill:hover, .quick-pill.active {
+      background: var(--green-uber);
+      color: #ffffff;
+      border-color: var(--green-uber);
+    }
+
+    /* Demand Metrics */
+    .metrics-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .metric-card {
+      background: var(--bg-white);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 2px 8px rgba(15, 41, 74, 0.02);
+    }
+
+    .m-caption {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .m-number {
+      font-family: var(--font-heading);
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--primary-navy);
+      margin-top: 4px;
+    }
+
+    /* Two Column Layout */
+    .rides-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+
+    /* Dispatch Card (Clean White) */
+    .dispatch-card {
+      background: var(--bg-white);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 4px 16px rgba(15, 41, 74, 0.03);
+    }
+
+    .dispatch-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 20px;
+    }
+
+    .dispatch-title {
+      font-family: var(--font-heading);
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary-navy);
+    }
+
+    .dispatch-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .target-time-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .target-time-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #166534;
+      margin-bottom: 6px;
+    }
+
+    .target-time-val {
+      font-family: var(--font-heading);
+      font-size: 38px;
+      font-weight: 900;
+      color: #15803d;
+      letter-spacing: -0.5px;
+    }
+
+    .target-time-sub {
+      font-size: 12.5px;
+      color: #166534;
+      margin-top: 4px;
+    }
+
+    /* Timeline Steps */
+    .dispatch-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .d-step {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: #f8fafc;
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+    }
+
+    .d-step-icon {
+      font-size: 20px;
+      width: 32px;
+      text-align: center;
+    }
+
+    .d-step-info {
+      flex-grow: 1;
+    }
+
+    .d-step-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary-navy);
+    }
+
+    .d-step-sub {
+      font-size: 11.5px;
+      color: var(--text-dim);
+    }
+
+    .d-step-time {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary-navy);
+    }
+
+    .savings-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 14px 18px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      color: #1e40af;
+    }
+
+    /* Right Card: Trains Selector */
+    .trains-selector-card {
+      background: var(--bg-white);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      max-height: 580px;
+      box-shadow: 0 4px 16px rgba(15, 41, 74, 0.03);
+    }
+
+    .trains-list-header {
+      font-family: var(--font-heading);
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary-navy);
+      margin-bottom: 4px;
+    }
+
+    .trains-list-sub {
+      font-size: 12.5px;
+      color: var(--text-dim);
+      margin-bottom: 16px;
+    }
+
+    .trains-scroll-area {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 6px;
+    }
+
+    .train-select-item {
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .train-select-item:hover {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    .train-select-item.active {
+      background: #ecfdf5;
+      border-color: #34d399;
+    }
+
+    .t-item-no {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--railway-blue);
+    }
+
+    .t-item-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--primary-navy);
+      margin: 2px 0;
+    }
+
+    .t-item-route {
+      font-size: 11.5px;
+      color: var(--text-dim);
+    }
+
+    .t-eta-val {
+      font-family: var(--font-heading);
+      font-size: 16px;
+      font-weight: 800;
+      color: #059669;
+    }
+
+    @media (max-width: 900px) {
+      .rides-layout { grid-template-columns: 1fr; }
+      .metrics-bar { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="rides-wrapper">
+
+    <!-- Header -->
+    <header class="rides-header">
+      <a href="/" class="rides-brand">
+        <img src="assets/logo.svg" onerror="this.onerror=null; this.src='assets/logo.png';" alt="RailETA Logo" class="brand-logo-img">
+        <div class="rides-brand-text">
+          <h1>Uber &amp; Mobility <span>Dispatch Hub</span></h1>
+          <p>Passenger Debarkation Delay Buffer &amp; Gate Dispatch Window</p>
+        </div>
+      </a>
+
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <div class="partner-badge">
+          🚖 <span id="partner-name-display">Mobility Partner (Hub: Delhi-North)</span>
+        </div>
+        <a href="/" class="btn-back-gateway">
+          ⬅️ Switch Portal
+        </a>
+      </div>
+    </header>
+
+    <!-- Station Hero Banner with Vande Bharat Background -->
+    <section class="station-hero-banner">
+      <div class="station-hero-overlay">
+        <div class="station-hero-top">
+          <div class="station-title-group">
+            <div id="stn-code-badge" class="stn-code-badge">NDLS</div>
+            <div>
+              <h2 id="stn-name-heading" class="stn-name-heading">New Delhi Junction [NDLS] Hub</h2>
+              <p style="font-size: 13px; color: var(--text-muted); margin-top: 2px;">Designated Cab Bays: Ajmeri Gate (Gate 1) &amp; Paharganj (Gate 2)</p>
+            </div>
+          </div>
+
+          <div class="quick-pills">
+            <span class="quick-pill active" onclick="loadRidesHub('NDLS')">NDLS</span>
+            <span class="quick-pill" onclick="loadRidesHub('BVI')">BVI</span>
+            <span class="quick-pill" onclick="loadRidesHub('HWH')">HWH</span>
+            <span class="quick-pill" onclick="loadRidesHub('CNB')">CNB</span>
+            <span class="quick-pill" onclick="loadRidesHub('BPL')">BPL</span>
+            <span class="quick-pill" onclick="loadRidesHub('PUNE')">PUNE</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Metrics Bar -->
+    <section class="metrics-bar">
+      <div class="metric-card">
+        <div class="m-caption">Inbound Passenger Exit Surge</div>
+        <div id="metric-passengers-count" class="m-number" style="color: #059669;">~14,200</div>
+        <div style="font-size: 11.5px; color: var(--text-dim);">Estimated exit volume next 2 hours</div>
+      </div>
+      <div class="metric-card">
+        <div class="m-caption">Avg Parking Idle Time Saved</div>
+        <div class="m-number" style="color: #1d4ed8;">32.5 min</div>
+        <div style="font-size: 11.5px; color: var(--text-dim);">Per dispatched cab at station gates</div>
+      </div>
+      <div class="metric-card">
+        <div class="m-caption">Live Inbound Trains Tracked</div>
+        <div id="metric-trains-count" class="m-number" style="color: #ea580c;">--</div>
+        <div style="font-size: 11.5px; color: var(--text-dim);">Syncing real database schedules</div>
+      </div>
+    </section>
+
+    <!-- Two Column Layout: Dispatch Engine + Train Selector -->
+    <section class="rides-layout">
+
+      <!-- LEFT: Smart Dispatch Engine ("When to Come to the Station") -->
+      <div class="dispatch-card">
+        <div class="dispatch-header">
+          <div>
+            <div class="dispatch-title">Smart Cab Dispatch Window</div>
+            <div class="dispatch-sub" id="dispatch-train-name">Select an incoming train from the right to calculate exact gate arrival</div>
+          </div>
+          <span class="stn-code-badge" style="font-size: 11px; padding: 4px 10px;">OPTIMAL DISPATCH</span>
+        </div>
+
+        <!-- Target Arrival Time Card -->
+        <div class="target-time-box">
+          <div class="target-time-label">Recommended Station Gate Arrival Time</div>
+          <div id="recommended-gate-time" class="target-time-val">--:-- --</div>
+          <div id="recommended-gate-sub" class="target-time-sub">
+            Calculated using Dynamic AI Train Arrival + 10m Passenger Debarkation Buffer
+          </div>
+        </div>
+
+        <!-- Detailed Breakdown Steps -->
+        <div class="dispatch-steps">
+          <div class="d-step">
+            <div class="d-step-icon">📅</div>
+            <div class="d-step-info">
+              <div class="d-step-title">Original Timetable Schedule</div>
+              <div class="d-step-sub">Nominal scheduled arrival in static railway timetable</div>
+            </div>
+            <div id="step-sched-time" class="d-step-time">--:-- --</div>
+          </div>
+
+          <div class="d-step">
+            <div class="d-step-icon">🤖</div>
+            <div class="d-step-info">
+              <div class="d-step-title">RailETA Dynamic AI Train Arrival</div>
+              <div class="d-step-sub">Factors real speed, junction delay &amp; slack recovery</div>
+            </div>
+            <div id="step-dynamic-time" class="d-step-time" style="color: #1d4ed8;">--:-- --</div>
+          </div>
+
+          <div class="d-step">
+            <div class="d-step-icon">🚶</div>
+            <div class="d-step-info">
+              <div class="d-step-title">Passenger Platform Exit &amp; Walking Buffer</div>
+              <div class="d-step-sub">Average time for passengers to disembark, cross FOB and reach Gate</div>
+            </div>
+            <div class="d-step-time" style="color: #059669;">+10 min</div>
+          </div>
+
+          <div class="d-step" style="border-color: #a7f3d0; background: #ecfdf5;">
+            <div class="d-step-icon">🎯</div>
+            <div class="d-step-info">
+              <div class="d-step-title" style="color: #059669;">Driver Recommended Departure from Base</div>
+              <div id="step-dispatch-action" class="d-step-sub">Ready to dispatch cab fleet</div>
+            </div>
+            <div id="step-optimal-dispatch-time" class="d-step-time" style="color: #059669; font-weight: 800;">--:-- --</div>
+          </div>
+        </div>
+
+        <!-- Savings Banner -->
+        <div class="savings-banner">
+          <span style="font-size: 22px;">💡</span>
+          <div>
+            <strong>Zero Idle Wait Guarantee:</strong> With legacy apps reporting static delays, drivers arrived 35 minutes too early and wasted money in station parking. RailETA eliminates idle parking by dispatching cabs at the exact passenger exit window.
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Incoming Trains Selector (Real Database) -->
+      <div class="trains-selector-card">
+        <div class="trains-list-header">Incoming Trains at Station</div>
+        <div class="trains-list-sub">Click any train to calculate its passenger pickup dispatch window</div>
+
+        <div id="trains-list-container" class="trains-scroll-area">
+          <div style="text-align: center; padding: 40px; color: var(--text-muted);">
+            ⏳ Fetching real arrivals from database...
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <script src="/rides_partner.js"></script>
+
+</body>
+</html>

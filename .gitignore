@@ -33,3 +33,4 @@ $RECYCLE.BIN/
 debug_*.py
 test_debug.py
 test_eta_debug.py
+scratch/
